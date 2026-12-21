@@ -16,6 +16,22 @@ async function check(){
  p.on('pageerror',e=>errors.push(e.message))
  await p.goto(pathToFileURL(path.resolve('AgentBridge.html')).href)
  await p.waitForSelector('#changes button')
+ for(const width of [360,1024,1440,1920]){
+   await p.setViewportSize({width,height:900})
+   const distance=await p.evaluate(()=>{
+     const center=selector=>{
+       const r=document.querySelector('.trace '+selector).getBoundingClientRect()
+       return [r.x+r.width/2,r.y+r.height/2]
+     }
+     const a=center('.left strong'),b=center('.right strong'),c=center('.link svg')
+     return Math.hypot(...c.map((v,i)=>v-(a[i]+b[i])/2))
+   })
+   assert(distance<3,'Arrow offset '+distance+' at '+width)
+ }
+ await p.click('#theme')
+ assert.equal(await p.getAttribute('html','data-theme'),'light')
+ await p.click('#theme')
+ assert.equal(await p.getAttribute('html','data-theme'),'dark')
  await p.click('a[href="#lab"]')
  await p.waitForSelector('#lab:visible')
  assert.equal(await p.isVisible('#studio'),false)

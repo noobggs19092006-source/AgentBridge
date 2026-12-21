@@ -41,7 +41,11 @@ export function studio(score){
  const line=make('nav','decision',''),b=r.options[0]
  line.append(make('b','',(i+1)+' / '+(applied?'Approved for export':labels[r.status])),make('code','',b?b.score+'% label similarity':'No candidate'))
  const trace=make('div','trace','')
- trace.append(side('Original',r.from,r.label,'left'),make('span','link',applied?'✓':r.status==='blocked'?'×':'→'),side('Updated',b?.id,b?.label||'No replacement','right'))
+ const link=make('span','link','')
+ link.setAttribute('aria-hidden','true')
+ const glyph=applied?'M5 12l5 5 9-10':r.status==='blocked'?'M6 6l12 12M6 18L18 6':'M3 12H21M14 5L21 12L14 19'
+ link.innerHTML='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="'+glyph+'"/></svg>'
+ trace.append(side('Original',r.from,r.label,'left'),link,side('Updated',b?.id,b?.label||'No replacement','right'))
  const wire=make('div','wire','')
  wire.setAttribute('aria-hidden','true')
  const paths=Array.from({length:19},(_,j)=>{

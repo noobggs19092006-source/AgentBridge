@@ -1,4 +1,4 @@
-# AgentBridge · v0.4
+# AgentBridge · v0.5
 A browser tool for review of broken HTML control IDs. Rust WebAssembly ranks labels. Explicit contract checks decide which ID changes qualify for review. No login or provider key is necessary for local comparisons.
 
 ## Try the repair
@@ -53,3 +53,5 @@ Run bash package.sh after a clean Git update. It runs local checks and creates r
 The Inspector and Repair tests tabs share one assistant. A tab change keeps the current approvals. The Inspector draws a link between the original control and the candidate. A check mark means the user approved the export. The library still needs the exported file. The offline version omits the assistant. The dashboard respects the reduced motion preference.
 
 Design references from [Richard Eve's reel](https://www.instagram.com/reel/DhHv0TxhNtx/) include [affectUI](https://www.affectui.com/), [HorizonX](https://horizonx.so/), [Libraries.dev](https://libraries.dev/), [Bencho](https://bencho.dev/), [BoardUI](https://www.boardui.com/), [beUI](https://beui.dev/), [Transitions.dev](https://transitions.dev/), [Arc UI](https://uiarc.dev/), [Kobra](https://kobra.systems/), and [Evil Charts](https://evilcharts.com/). The dashboard uses local CSS and SVG graphics. It needs no additional UI packages.
+
+The dashboard starts in dark mode. Select Light mode to change the theme. The browser stores the choice when local storage is available. Open AI model settings below the chat to select a provider.

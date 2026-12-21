@@ -4,6 +4,21 @@ import {cases,books,load} from './engine.js'
 const $=id=>document.getElementById(id)
 const score=await load(await (await fetch('./core.wasm')).arrayBuffer())
 studio(score)
+if(document.documentElement){
+ const theme=$('theme')
+ function applyTheme(light){
+  document.documentElement.dataset.theme=light?'light':'dark'
+  theme.textContent=light?'Dark mode':'Light mode'
+ }
+ let light=false
+ try{light=localStorage.getItem('agentbridge.theme')==='light'}catch{}
+ applyTheme(light)
+ theme.onclick=()=>{
+  light=!light
+  applyTheme(light)
+  try{localStorage.setItem('agentbridge.theme',light?'light':'dark')}catch{}
+ }
+}
 if(document.querySelector){
  function route(){
   const labOpen=location.hash==='#lab'
@@ -42,4 +57,6 @@ $('approve').onclick=()=>{const s=state.inspect();review('Approve this repair?',
 $('reserve').onclick=()=>{const id=Number($('book').value);review('Reserve this book?',books[id],()=>state.reserve(id,true)?'Reservation complete.':'The book already has a reservation or the action failed.')}
 $('download').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(state.inspect(),null,2)],{type:'application/json'}));a.download='agentbridge-report.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 render()
-try{const {boot}=await import('./runtime/index.js');await boot('#agent-app',{originUrl:new URL('./',import.meta.url).href,sandboxWorkerUrl:new URL('./runtime/sandbox-worker.js',import.meta.url).href});$('assistant-status').textContent='Select a model provider to start.'}catch(e){$('assistant-status').textContent='AI unavailable. Local tests remain available.';console.error(e)}
+let settingsRequested=false
+$('provider').querySelector('summary').onclick=()=>{settingsRequested=true}
+try{const {boot}=await import('./runtime/index.js');await boot('#agent-app',{originUrl:new URL('./',import.meta.url).href,sandboxWorkerUrl:new URL('./runtime/sandbox-worker.js',import.meta.url).href});if(!settingsRequested)$('provider').open=false;$('assistant-status').textContent='Use AI model settings to select a provider.'}catch(e){$('assistant-status').textContent='AI unavailable. Local tests remain available.';console.error(e)}
