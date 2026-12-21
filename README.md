@@ -1,4 +1,4 @@
-# AgentBridge · v0.2
+# AgentBridge · v0.3
 A browser tool for review of broken HTML control IDs. Rust WebAssembly ranks labels. Explicit contract checks decide which ID changes qualify for review. No login or provider key is necessary for local comparisons.
 
 ## Try the repair
@@ -9,16 +9,34 @@ A browser tool for review of broken HTML control IDs. Rust WebAssembly ranks lab
 5. Restore the original ID to reproduce the failure. The map uses local storage where available. Book records last for one page session.
 6. Compare two local HTML snapshots or paste fragments. Check the opposite-action and ambiguous cases.
 
+## Demo guide
+
+1. Show the failed reservation in North Hall. Explain that the old integration still expects the ID `hold`.
+2. Compare the two IDs in the inspector. Show the task, permission and form checks.
+3. Export the approved map. Import it in North Hall. Show the receipt for The Data Atlas.
+4. Try the same reservation twice. Show how the library prevents a duplicate.
+5. Select **Permission change** and **Two candidates**. Show why the inspector blocks each export.
+6. Select **Plain HTML**. The inspector uses a small English word list to suggest a possible match. This hint never grants approval.
+7. On the hosted site, ask the agent "Why did this comparison fail?" The agent can inspect results. Only the user can approve a change.
+
 ## Scope
 The analyzer uses an inert HTML template. It reads up to 80 controls per snapshot and limits files to 500 KB. It supports explicit IDs, data-task and data-effect attributes. A stable status describes selected metadata only. A matching label cannot prove equal behavior. Never trust metadata alone. The analyzer does not execute uploaded code, infer arbitrary JavaScript behavior or write to external sites. Only the example consumes the ID map. The separate library lab simulates seven action changes.
 
 ## Verification
-Run bash verify.sh from the repository on Ubuntu. It expects the Cognizant clone under ~/Projects/AgentBridge/reference/agentic-web, Node 22+, Playwright and Chromium. Set CHROME_BIN for a custom path. For a new machine install Playwright and Chromium first. The script also detects the local Codex Playwright folder and no longer launches the internal Brave Snap executable. Use bash verify.sh --install-browser to download Chromium through Playwright if no compatible browser exists. The conformance tool may require Chrome specifically. See its README for optional live provider tests. Do not commit credentials.
+Run bash verify.sh from the repository on Ubuntu. It expects the Cognizant clone under ~/Projects/AgentBridge/reference/agentic-web, Node 22+, Playwright and Brave or Chromium. Set CHROME_BIN for a custom path. For a new machine install Playwright and Brave or Chromium first. The script also detects the local Codex Playwright folder and no longer launches the internal Brave Snap executable. Use bash verify.sh --install-browser to download Chromium through Playwright if no compatible browser exists. The conformance tool may require Chrome specifically. See its README for optional live provider tests. Do not commit credentials.
 Use node test.mjs, node controls.mjs and node audit.mjs for local checks. The controls test uses a simulated page. The benchmark gives the median of nine warm Node runs with synthetic labels and includes JS-to-WASM conversion. These are neither browser timings nor production accuracy measurements. The 120 cases vary ten metadata patterns. The full browser and live model checks remain unverified.
 Rebuild with bash build.sh and python3 offline.py from the project root. The browser build uses the original Rust function with a bounded UTF-8 buffer. Use cargo test --locked --manifest-path core/Cargo.toml for native tests.
 
+## Test coverage
+
+- Run `node --test tests/*.test.mjs` for the contract, interface and agent tests. The interface tests use a simulated document. The agent test uses the Cognizant runtime with a scripted model. It checks for unexpected network requests and changes to the library.
+- Run `python3 tests/snapshots.py` with Beautiful Soup 4 and the reference clone. This test reads 37 controls across three sample pages. It checks unchanged controls and changes to destinations. It also checks the North Hall contract.
+- Run `bash verify.sh` for the browser tests and the official local checks. The browser tests check three screen widths, the JSON file, the import and the rollback.
+- Use the official provider selector for a separate live test. Use a visitor key only in the provider panel. The offline file omits the agent.
+- The agent exposes one local read action. It shares no actions across sites. The optional CRUSE interface stays off.
+
 ## Hosting and privacy
-Publish only site/ as the static output directory on Cloudflare Pages. Keep _headers, .well-known, and the runtime. No build command or server secret is necessary. Open the assistant panel on the hosted page to select a provider with a visitor key. Provider requests may cost money. The assistant reads library results and aggregate HTML counts. It cannot approve a repair. Do not paste secrets into chat. Check the public URL with the official conformance script before submission.
+Publish only site/ as the static output directory on Cloudflare Pages. Keep _headers, .well-known, and the runtime. No build command or server secret is necessary. Open the assistant panel on the hosted page to select a provider with a visitor key. Provider requests may cost money. The assistant reads library results and HTML counts and up to eight issue summaries with status and intent. It cannot approve a repair. Do not paste secrets into chat. Check the public URL with the official conformance script before submission.
 For a local preview use:
     node ~/Projects/AgentBridge/reference/agentic-web/skills/agentify-website/scripts/serve_site.mjs site --host 127.0.0.1 --port 8174
 

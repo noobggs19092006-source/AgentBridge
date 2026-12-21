@@ -18,12 +18,25 @@ async function check(){
  await p.waitForSelector('#changes button')
  for(const v of ['Similar but opposite','Input change','Two candidates','Permission change','Removed control']){
  await p.selectOption('#example',{label:v});assert.equal(await p.locator('#changes button').count(),0)}
+ await p.selectOption('#example',{label:'Plain HTML'})
+ assert.equal(await p.locator('#changes button').count(),0)
+ assert.match(await p.textContent('#changes'),/Possible match/)
+ for(const width of [360,768,1440]){
+   await p.setViewportSize({width,height:900})
+   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Page overflow at '+width)
+ }
+ await p.click('#editSource')
+ await p.fill('#oldHtml','<button id="old">Find</button>')
+ await p.fill('#newHtml','<button id="new">Search</button><script>window.badImport=1</script>')
+ await p.click('#analyze')
+ assert.equal(await p.evaluate(()=>window.badImport),undefined)
+ assert.match(await p.textContent('#changes'),/Possible match/)
  const ref=path.join(process.env.HOME,'Projects/AgentBridge/reference/agentic-web/examples')
- for(const name of ['guesthouse_agentified','marrow_point_pizza_agentified']){
+ for(const name of ['guesthouse_agentified','marrow_point_pizza_agentified','harbor_tours_agentified']){
  const f=path.join(ref,name,'index.html')
  if(fs.existsSync(f)){for(const id of ['#oldFile','#newFile'])await p.setInputFiles(id,f)
  await p.waitForFunction(()=>document.querySelector('#oldHtml').value.includes('<html')&&document.querySelector('#newHtml').value.includes('<html'))
- await p.click('#analyze');assert(await p.locator('#changes article').count()>0);console.log(name,await p.textContent('#summary'))}}
+ await p.click('#analyze');assert(await p.locator('#changes article').count()>0);assert.equal(await p.locator('#changes button').count(),0);console.log(name,await p.textContent('#summary'))}}
  await p.selectOption('#example',{label:'Renamed control'})
  await p.click('#changes button');await p.click('#undo');await p.click('#changes button')
  const [dl]=await Promise.all([p.waitForEvent('download'),p.click('#patch')])
@@ -35,9 +48,12 @@ async function check(){
  const file={name:dl.suggestedFilename(),mimeType:'application/json',buffer}
  await p.goto(pathToFileURL(path.resolve('site/library.html')).href)
  await p.click('#rollback');await p.click('#attempt');assert.match(await p.textContent('#receipt'),/unavailable/)
+ await p.setInputFiles('#map',{...file,buffer:Buffer.from('{}')})
+ await p.waitForFunction(()=>document.querySelector('#receipt').textContent.includes('Invalid'))
  await p.setInputFiles('#map',file)
  await p.waitForFunction(()=>document.querySelector('#status').textContent.includes('reserve-title'))
  await p.click('#attempt');assert.match(await p.textContent('#receipt'),/Reserved: The Data Atlas/)
+ await p.click('#attempt');assert.match(await p.textContent('#receipt'),/Already reserved/)
  await p.click('#rollback');await p.click('#attempt');assert.match(await p.textContent('#receipt'),/unavailable/)
  assert.deepEqual(errors,[]);console.log('PASS browser repair, record and rollback')
  }finally{

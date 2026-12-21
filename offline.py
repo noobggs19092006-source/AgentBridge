@@ -3,7 +3,8 @@ import base64, re
 def read(f):return Path('site/'+f).read_text()
 page=read('index.html')
 html=page.split('<div>\n<section id="assistant"')[0].replace('<link rel=stylesheet href=assistant.css>','').replace('<a href="#assistant">Ask the agent</a>','')+'<dialog'+page.split('<dialog')[1].split('<script')[0]
-html=html.replace('href="library.html"', 'download="NorthHall.html" href="data:text/html;base64,'+base64.b64encode(read('library.html').encode()).decode()+'"').replace('Open sample library ↗','Download sample library')
+html=html.replace('<link rel=stylesheet href=design.css>','<style>'+read('design.css')+'</style>')
+html=html.replace('href="library.html" target="_blank" rel="noopener"', 'download="NorthHall.html" href="data:text/html;base64,'+base64.b64encode(read('library.html').encode()).decode()+'"').replace('Open sample library ↗','Download sample library')
 js=read('engine.js')+'\n'+read('contracts.js').replace('function compare(', 'function compareRows(')+'\n'+read('studio.js').split('\n',1)[1].replace('rows=compare(', 'rows=compareRows(')
 app='const $='+read('app.js').split('try{const {boot}')[0].split('const $=')[1]
 data=base64.b64encode(Path('site/core.wasm').read_bytes()).decode()

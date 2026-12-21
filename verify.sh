@@ -6,10 +6,13 @@ D="$R/skills/agentify-website/scripts"
 node test.mjs
 node controls.mjs
 node audit.mjs
+node --test tests/*.test.mjs
 node "$D/build_network.mjs" site/agentbridge.hocon --manifest site/agent-manifest.json --check
 export NODE_PATH="${NODE_PATH:+$NODE_PATH:}$HOME/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules"
 if [[ -z "${CHROME_BIN:-}" ]]; then
+  if [[ -x /snap/bin/brave ]]; then CHROME_BIN=/snap/bin/brave; else
   CHROME_BIN=$(node -p 'require("playwright").chromium.executablePath()')
+  fi
   if [[ ! -x "$CHROME_BIN" ]]; then
     CHROME_BIN=$(command -v google-chrome || command -v chromium || true)
   fi

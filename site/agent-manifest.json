@@ -5,13 +5,14 @@
       "name": "agentbridge",
       "front_man": "diagnostician",
       "hocon": "./agentbridge.network.json",
-      "description": "Diagnose library action failures and explain repair tests.",
+      "description": "Explain HTML control changes and diagnose the library repair trial.",
       "tags": [
         "agentified-website"
       ],
       "sample_queries": [
+        "Which control needs review and why?",
         "Why did the reservation fail?",
-        "Which checks passed?"
+        "Can you approve a repair for me?"
       ]
     }
   ],
@@ -34,7 +35,7 @@
     "reason": "This is a static bundle; a public MCP facade requires an application host."
   },
   "theme": {
-    "primary": "#2563eb"
+    "primary": "#196442"
   },
   "linking": {
     "protocol": "agentbridge-link/v1",

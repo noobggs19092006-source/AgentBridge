@@ -1,8 +1,9 @@
-import {compare,remap,snapshot} from './contracts.js'
+import {compare,remap,snapshot,summarize} from './contracts.js'
 const sampleSource='<form action="/reserve" method="post" id="desk"><label>Book <select required name="bookId"><option value="bk1">The Data Atlas</option><option value="bk2">Practical Robotics</option><option value="bk3">Learning Rust</option></select></label><button id="hold" data-task="reserve" data-effect="write">Reserve book</button><output id="receipt" role="status"></output></form>'
 const next=sampleSource.replace('id="hold"','id="reserve-title"').replace('Reserve book','Reserve title')
 const examples={
  'Renamed control':next,
+ 'Plain HTML':'<form action="/catalog"><button id="lookup">Search catalog</button></form>',
  'Similar but opposite':next.replace('Reserve title','Reverse book').replace('data-task="reserve"','data-task="cancel"'),
  'Input change':next.replace('bookId','copyId'),
  'Two candidates':next+next.replace('reserve-title','second').replace('desk','desk2').replace('receipt','receipt2'),
@@ -11,46 +12,79 @@ const examples={
 export function studio(score){
  const el=id=>document.getElementById(id)
  const panel=el('studio')
- panel.innerHTML=`<nav><small>HTML COMPARISON</small><select id="example" aria-label="Example"></select></nav>
- <h2>What changed between releases?</h2>
- <p>Choose an example or load two HTML files. The analysis stays in this tab. Scripts remain inactive.</p>
- <div class="pair"><label>Original HTML<input id="oldFile" type="file" accept=".htm,.html"><textarea id="oldHtml" spellcheck="false"></textarea></label>
- <label>Updated HTML<input id="newFile" type="file" accept=".htm,.html"><textarea id="newHtml" spellcheck="false"></textarea></label></div>
- <nav><button class="primary" id="analyze">Compare versions</button><button id="undo">Undo last change</button><button id="patch">Export mapping</button></nav>
+ panel.innerHTML=`<nav class="picker"><label>Scenario <select id="example" aria-label="Example"></select></label>
+ <button id="editSource" aria-expanded="false" aria-controls="sources">Import or edit HTML</button></nav>
+ <section id="sources" hidden>
+ <div class="pair"><label>Original HTML<input id="oldFile" type="file" accept=".htm,.html"><textarea id="oldHtml" aria-label="Original source" spellcheck="false"></textarea></label>
+ <label>Updated HTML<input id="newFile" type="file" accept=".htm,.html"><textarea id="newHtml" aria-label="Updated source" spellcheck="false"></textarea></label></div>
+ <nav><small>Up to 500 KB per file · Scripts stay inactive</small><button class="primary" id="analyze">Compare versions</button></nav></section>
  <p role="status" id="summary"></p><div id="changes"></div>
- <details><summary>How to qualify a repair</summary><p>Use a unique id on each button. Both versions need the same data-task and data-effect (read, write or irreversible). Check the form destination and inputs. The score measures label similarity only. This review cannot verify backend behavior.</p></details>`
- let rows=[],patch=[]
- function clear(){panel.audit=null;rows=[];patch=[];el('changes').replaceChildren();el('summary').textContent='Compare the two versions to review changes.';el('undo').disabled=el('patch').disabled=true}
+ <nav class="tools"><button id="auditFile">Save audit</button><div><button id="undo">Undo approval</button> <button class="primary" id="patch">Export mapping ↓</button></div></nav>
+ <details><summary>What qualifies for a repair?</summary><p>Each control needs a unique ID. The task, permission, form fields and destination must match. Add data-task and data-effect to declare the task and permission. Use read, write or irreversible. A label match alone cannot prove behavior. Only the sample library can import this format directly.</p></details>`
+ let rows=[],patch=[],generation=0
+ function clear(){panel.audit=null;rows=[];patch=[];el('changes').replaceChildren();el('summary').textContent='Compare both versions to inspect the changes.';el('undo').disabled=el('patch').disabled=el('auditFile').disabled=true}
+ function make(tag,cls,value){const n=document.createElement(tag);n.className=cls;n.textContent=value;return n}
+ function side(name,id,label,cls){
+ const n=make('div',cls,'');n.append(make('small','',name),make('strong','',id?'#'+id:'No ID'),make('span','',label));return n}
  function render(){
- panel.audit={total:rows.length,approved:patch.length}
- for(const r of rows)panel.audit[r.status]=(panel.audit[r.status]||0)+1
- el('summary').textContent=rows.length+' original controls · '+rows.filter(r=>r.status==='stable').length+' stable · '+patch.length+' approved. Changes affect the export only.'
- el('undo').disabled=el('patch').disabled=!patch.length
+ const audit=panel.audit=summarize(rows,patch)
+ el('summary').textContent=rows.length?rows.length+' original control'+(rows.length===1?'':'s')+'   /   '+((audit.stable||0)+(audit.unchanged||0))+' unchanged   /   '+patch.length+' approved':'No controls in the original HTML. Try a form, button or link.'
+ el('undo').disabled=el('patch').disabled=!patch.length;el('auditFile').disabled=!rows.length
  const list=el('changes');list.replaceChildren()
- for(const r of rows){
- const item=document.createElement('article'),line=document.createElement('nav'),name=document.createElement('strong'),flag=document.createElement('code')
+ const same=make('details','unchangedGroup','')
+ const count=(audit.unchanged||0)+(audit.stable||0)
+ same.append(make('summary','',count+' unchanged · View controls'))
+ const labels={stable:'Same contract',unchanged:'Same markup',review:'Check the control',proposed:'Review a repair',blocked:'Repair blocked',suggestion:'Possible match',ambiguous:'Multiple matches'}
+ rows.forEach((r,i)=>{
  const applied=patch.some(p=>p.from===r.from)
- name.textContent=r.label+' · #'+(r.from||'no ID');flag.textContent=applied?'approved':r.status
- line.append(name,flag);item.append(line)
- const opts=[...r.options].sort((a,b)=>a.faults.length-b.faults.length)
- for(const o of opts.slice(0,4)){
- const p=document.createElement('p');p.textContent='#'+(o.id||'no ID')+' · '+o.label+' · '+o.score+'% · '+(o.faults.join(', ')||'Compatible metadata');item.append(p)}
- if(!opts.length)item.append('No updated controls.')
- if(r.to&&!applied){const btn=document.createElement('button');btn.textContent='Review #'+r.from+' → #'+r.to
- btn.onclick=()=>{if(confirm('Approve this ID mapping for export? No website files will change.')){patch=remap(rows,patch,r.from,r.to);render()}}
- item.append(btn)}
- list.append(item)}
+ const item=make('article','inspection '+(applied?'accepted':r.status),'')
+ const line=make('nav','decision',''),b=r.options[0]
+ line.append(make('b','',(i+1)+' / '+(applied?'Approved for export':labels[r.status])),make('code','',b?b.score+'% label similarity':'No candidate'))
+ const trace=make('div','trace','')
+ trace.append(side('Original',r.from,r.label,'left'),make('span','link',applied?'✓':r.status==='blocked'?'×':'→'),side('Updated',b?.id,b?.label||'No replacement','right'))
+ const note=make('p','explain','')
+ if(applied)note.textContent='Export the mapping and import it in the sample library to test this repair.'
+ else if(r.status==='ambiguous')note.textContent='More than one control could use this match. Resolve the conflict in the HTML.'
+ else if(r.status==='suggestion')note.textContent='Both labels suggest “'+r.original+'”. Check the action. Both controls need unique IDs, a task and a permission before export.'
+ else if(r.status==='unchanged')note.textContent=r.inactive?'Same markup. The control is inactive or ambiguous.':'The inspected attributes match. Neither version declares a task or permission.'
+ else if(r.status==='stable')note.textContent='The ID and declared contract match. No repair required.'
+ else if(!b)note.textContent='The updated file has no controls.'
+ else if(b.faults.length)note.textContent=b.faults.join(' · ')
+ else note.textContent='Same task and permission. The form fields and destination match.'
+ const footer=make('nav','evidence','')
+ footer.append(make('span','', 'Task · '+(r.task||'undeclared')),make('span','', 'Permission · '+(r.effect||'undeclared')))
+ if(r.to&&!applied){const btn=make('button','primary','Review repair →')
+ btn.onclick=()=>{if(confirm('Approve #'+r.from+' → #'+r.to+' for export? Your files will stay unchanged.')){patch=remap(rows,patch,r.from,r.to);render()}}
+ footer.append(btn)}
+ item.append(line,trace,note,footer)
+ if(r.options.length>1){
+ const more=make('details','','');more.append(make('summary','', 'Other candidates ('+(r.options.length-1)+')'))
+ more.ontoggle=()=>{if(more.open&&more.childElementCount===1)for(const o of r.options.slice(1))more.append(make('p','',o.label+' · #'+o.id+' · '+o.score+'% · '+(o.faults.join(', ')||'Compatible metadata')))}
+ item.append(more)}
+ if(rows.length>1&&['stable','unchanged'].includes(r.status))same.append(item)
+ else list.append(item)
+ })
+ if(count&&rows.length>1)list.append(same)
  }
  function run(){clear();try{rows=compare(snapshot(el('oldHtml').value),snapshot(el('newHtml').value),score);render()}catch(e){el('summary').textContent=e.message}}
+ function toggle(open){el('sources').hidden=!open;el('editSource').setAttribute('aria-expanded',String(open));el('editSource').textContent=open?'Hide source':'Import or edit HTML'}
+ el('editSource').onclick=()=>toggle(el('sources').hidden)
  for(const k in examples)el('example').add(new Option(k,k))
- el('example').onchange=()=>{for(const side of ['old','new'])el(side+'File').value='';el('oldHtml').value=sampleSource;el('newHtml').value=examples[el('example').value];run()}
+ el('example').add(new Option('Custom HTML','custom'))
+ el('example').onchange=()=>{generation++;for(const side of ['old','new'])el(side+'File').value=''
+ const choice=el('example').value
+ if(choice==='custom'){el('oldHtml').value=el('newHtml').value='';clear();toggle(true);return}
+ el('oldHtml').value=choice==='Plain HTML'?'<form action="/catalog"><button id="find">Find books</button></form>':sampleSource
+ el('newHtml').value=examples[choice];run()}
  for(const side of ['old','new']){
  const box=el(side+'Html'),file=el(side+'File')
- box.oninput=()=>{file.value='';clear()}
- file.onchange=async()=>{const f=file.files[0];clear();box.value='';if(!f)return
+ box.oninput=()=>{file.value='';el('example').value='custom';clear()}
+ file.onchange=async()=>{const f=file.files[0],token=generation;clear();box.value='';el('example').value='custom';if(!f)return
  if(f.size>500000){el('summary').textContent='File exceeds 500 KB.';return}
- try{const html=await f.text();if(file.files[0]===f){box.value=html;clear()}}catch{el('summary').textContent='Cannot read file.'}}}
+ try{const html=await f.text();if(token===generation&&file.files[0]===f){box.value=html;clear()}}catch{el('summary').textContent='Cannot read file.'}}}
+ function save(name,object){const a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(new Blob([JSON.stringify(object,null,2)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
  el('analyze').onclick=run;el('undo').onclick=()=>{patch.pop();render()}
- el('patch').onclick=()=>{const a=document.createElement('a');a.download='agentbridge-mapping.json';a.href=URL.createObjectURL(new Blob([JSON.stringify({format:'agentbridge-id-map/v1',changes:patch},null,2)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+ el('patch').onclick=()=>save('agentbridge-mapping.json',{format:'agentbridge-id-map/v1',changes:patch})
+ el('auditFile').onclick=()=>save('agentbridge-audit.json',{summary:panel.audit,changes:patch,controls:rows.map(r=>({id:r.from,status:r.status,target:r.to}))})
  el('example').onchange()
 }
