@@ -7,8 +7,22 @@ node test.mjs
 node controls.mjs
 node audit.mjs
 node "$D/build_network.mjs" site/agentbridge.hocon --manifest site/agent-manifest.json --check
-export NODE_PATH="${NODE_PATH:-}:$HOME/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules"
-if [[ -z "${CHROME_BIN:-}" && -x /snap/brave/current/opt/brave.com/brave/brave ]]; then export CHROME_BIN=/snap/brave/current/opt/brave.com/brave/brave; fi
+export NODE_PATH="${NODE_PATH:+$NODE_PATH:}$HOME/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules"
+if [[ -z "${CHROME_BIN:-}" ]]; then
+  CHROME_BIN=$(node -p 'require("playwright").chromium.executablePath()')
+  if [[ ! -x "$CHROME_BIN" ]]; then
+    CHROME_BIN=$(command -v google-chrome || command -v chromium || true)
+  fi
+fi
+if [[ ! -x "$CHROME_BIN" && "${1:-}" == --install-browser && -z "$CHROME_BIN" ]]; then
+  node "$(node -p 'require("path").join(require("path").dirname(require.resolve("playwright")), "cli.js")')" install chromium
+  CHROME_BIN=$(node -p 'require("playwright").chromium.executablePath()')
+fi
+if [[ ! -x "$CHROME_BIN" ]]; then
+  echo 'No Chrome or Chromium executable. Run bash verify.sh --install-browser or set CHROME_BIN.'
+  exit 2
+fi
+export CHROME_BIN
 node browser.cjs
 node "$D/serve_site.mjs" site --host 127.0.0.1 --port 8174 &
 pid=$!
