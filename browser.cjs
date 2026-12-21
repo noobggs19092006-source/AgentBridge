@@ -16,6 +16,12 @@ async function check(){
  p.on('pageerror',e=>errors.push(e.message))
  await p.goto(pathToFileURL(path.resolve('AgentBridge.html')).href)
  await p.waitForSelector('#changes button')
+ await p.click('a[href="#lab"]')
+ await p.waitForSelector('#lab:visible')
+ assert.equal(await p.isVisible('#studio'),false)
+ await p.click('a[href="#studio"]')
+ await p.waitForSelector('#studio:visible')
+ assert.equal(await p.isVisible('#lab'),false)
  for(const v of ['Similar but opposite','Input change','Two candidates','Permission change','Removed control']){
  await p.selectOption('#example',{label:v});assert.equal(await p.locator('#changes button').count(),0)}
  await p.selectOption('#example',{label:'Plain HTML'})

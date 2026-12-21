@@ -42,6 +42,15 @@ export function studio(score){
  line.append(make('b','',(i+1)+' / '+(applied?'Approved for export':labels[r.status])),make('code','',b?b.score+'% label similarity':'No candidate'))
  const trace=make('div','trace','')
  trace.append(side('Original',r.from,r.label,'left'),make('span','link',applied?'✓':r.status==='blocked'?'×':'→'),side('Updated',b?.id,b?.label||'No replacement','right'))
+ const wire=make('div','wire','')
+ wire.setAttribute('aria-hidden','true')
+ const paths=Array.from({length:19},(_,j)=>{
+ const y=14+j*6
+ const bend=80*Math.sin(j/18*Math.PI*2)
+ return '<path d="M0 '+y+' C90 '+y+' 84 '+(68+bend)+' 160 68 S230 '+(136-y)+' 320 '+(136-y)+'" />'
+ }).join('')
+ wire.innerHTML='<svg viewBox="0 0 320 136" preserveAspectRatio="none" fill="none" stroke="currentColor">'+paths+'</svg>'
+ trace.append(wire)
  const note=make('p','explain','')
  if(applied)note.textContent='Export the mapping and import it in the sample library to test this repair.'
  else if(r.status==='ambiguous')note.textContent='More than one control could use this match. Resolve the conflict in the HTML.'

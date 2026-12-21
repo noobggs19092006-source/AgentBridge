@@ -4,6 +4,20 @@ import {cases,books,load} from './engine.js'
 const $=id=>document.getElementById(id)
 const score=await load(await (await fetch('./core.wasm')).arrayBuffer())
 studio(score)
+if(document.querySelector){
+ function route(){
+  const labOpen=location.hash==='#lab'
+  $('lab').hidden=!labOpen
+  $('studio').hidden=labOpen
+  $('mode').textContent=labOpen?'02　/　REPAIR TESTS':'01　/　INSPECTOR'
+  $('headline').textContent=labOpen?'Test a repair':'What changed?'
+  $('subtitle').textContent=labOpen?'Compare the current action with a trial. The trial leaves the current action intact.':'Compare two versions of a website. Check each change before you approve it.'
+  for(const a of document.querySelectorAll('header nav a'))a.setAttribute('aria-current',a.hash===(labOpen?'#lab':'#studio')?'page':'false')
+  if(location.hash!=='#assistant')window.scrollTo(0,0)
+ }
+ window.addEventListener('hashchange',route)
+ route()
+}
 function compare(){$('pct').textContent=score($('first').value,$('second').value).toFixed(1)+'%'}
 $('first').oninput=$('second').oninput=compare;compare()
 for(const k of Object.keys(cases))$('version').add(new Option(k,k))
@@ -11,6 +25,7 @@ for(const [i,k] of books.entries())$('book').add(new Option(k,i))
 function render(msg=''){
  const s=state.inspect()
  $('version').value=s.scenario
+ $('progress').value=Object.values(s.checks).filter(Boolean).length
  $('score').textContent=Object.values(s.checks).filter(Boolean).length+' / 5 passed'
  $('bind').textContent='Current function · '+s.binding
  $('tests').innerHTML=Object.entries(s.checks).map(([k,v])=>'<div class=row>'+k+'<span class='+(v?'ok>✓ Pass':'bad>× Fail')+'</span></div>').join('')
