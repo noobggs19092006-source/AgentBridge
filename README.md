@@ -1,4 +1,4 @@
-# AgentBridge · v0.5
+# AgentBridge · v0.6
 A browser tool for review of broken HTML control IDs. Rust WebAssembly ranks labels. Explicit contract checks decide which ID changes qualify for review. No login or provider key is necessary for local comparisons.
 
 ## Try the repair

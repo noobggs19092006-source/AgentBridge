@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="490" height="768" viewBox="0 0 490 768" preserveAspectRatio="none">
+ <defs>
+  <radialGradient id="blue">
+   <stop stop-color="#035aff"/><stop offset=".44" stop-color="#004ced"/><stop offset="1" stop-color="#002dcf" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="cyan">
+   <stop stop-color="#12eeee"/><stop offset=".35" stop-color="#00ced9"/><stop offset=".72" stop-color="#008b9f" stop-opacity=".54"/><stop offset="1" stop-color="#00556f" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="lens">
+   <stop stop-opacity=".03"/><stop offset=".37" stop-opacity=".12"/><stop offset=".84" stop-opacity=".48"/><stop offset=".99" stop-opacity=".76"/><stop offset="1" stop-opacity=".33"/>
+  </linearGradient>
+  <pattern id="ribs" width="35" height="768" patternUnits="userSpaceOnUse">
+   <rect width="35" height="768" fill="url(#lens)"/>
+   <path d="M.5 0V768" stroke="#99faff" stroke-opacity=".055"/>
+  </pattern>
+ </defs>
+ <rect width="490" height="768" fill="#010406"/>
+ <ellipse cx="137" cy="620" rx="130" ry="347" transform="rotate(35 137 620)" fill="url(#blue)"/>
+ <g fill="url(#cyan)">
+  <ellipse cx="175" cy="120" rx="215" ry="275" transform="rotate(-28 175 120)"/>
+  <ellipse cx="257" cy="277" rx="272" ry="142" transform="rotate(7 257 277)"/>
+  <ellipse cx="228" cy="382" rx="127" ry="400" transform="rotate(26 228 382)" opacity=".83"/>
+ </g>
+ <rect width="490" height="768" fill="url(#ribs)"/>
+</svg>
