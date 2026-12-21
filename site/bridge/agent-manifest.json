@@ -1,0 +1,10 @@
+{
+  "networks": [
+    {
+      "name": "agentbridge"
+    }
+  ],
+  "actions": {
+    "version": 1
+  }
+}

@@ -1,0 +1,1 @@
+After each requested AgentBridge milestone, run node test.mjs and node controls.mjs. Review the diff for secrets and unrelated edits. Commit only the relevant project files after the tests pass. Push to the configured AgentBridge origin when available. Verify the remote commit. Report any blocked steps. Do not change repository visibility.

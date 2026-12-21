@@ -1,0 +1,7 @@
+PASS Original website All checks pass.
+PASS Renamed function Trial passed. Review the change before approval.
+PASS New input field No compatible function. Restore the original contract.
+PASS Ambiguous match Multiple compatible functions. Manual review required.
+PASS Removed function No compatible function. Restore the original contract.
+PASS Changed permission No compatible function. Restore the original contract.
+PASS Incorrect result Trial failed. The function reserved the wrong book.

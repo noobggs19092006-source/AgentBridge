@@ -1,0 +1,7 @@
+{
+  "protocol": "agentbridge-agent-mcp/v1",
+  "network": "agentbridge",
+  "front_man": "diagnostician",
+  "available": false,
+  "reason": "This is a static bundle; a public MCP facade requires an application host."
+}

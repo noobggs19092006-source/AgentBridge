@@ -1,0 +1,18 @@
+{
+  "protocol": "agentbridge-link/v1",
+  "exports": [
+    {
+      "network": "agentbridge",
+      "front_man": "diagnostician",
+      "aliases": [
+        "agentbridge",
+        "diagnostician"
+      ],
+      "url": "agentbridge"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

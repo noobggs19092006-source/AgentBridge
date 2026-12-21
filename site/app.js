@@ -1,0 +1,28 @@
+import {state} from './site-actions.js'
+import {cases,books,load} from './engine.js'
+const $=id=>document.getElementById(id)
+const score=await load(await (await fetch('./core.wasm')).arrayBuffer())
+function compare(){$('pct').textContent=score($('first').value,$('second').value).toFixed(1)+'%'}
+$('first').oninput=$('second').oninput=compare;compare()
+for(const k of Object.keys(cases))$('version').add(new Option(k,k))
+for(const [i,k] of books.entries())$('book').add(new Option(k,i))
+function render(msg=''){
+ const s=state.inspect()
+ $('version').value=s.scenario
+ $('score').textContent=Object.values(s.checks).filter(Boolean).length+' / 5 passed'
+ $('bind').textContent='Current function · '+s.binding
+ $('tests').innerHTML=Object.entries(s.checks).map(([k,v])=>'<div class=row>'+k+'<span class='+(v?'ok>✓ Pass':'bad>× Fail')+'</span></div>').join('')
+ $('reason').textContent=s.reason
+ $('candidates').innerHTML=s.options.map(a=>'<div class=row><code>'+a.name+'</code><span>'+a.similarity.toFixed(1)+'% label match</span><span class='+(a.compatible?'ok>Compatible':'bad>Blocked')+'</span></div>').join('')
+ $('proposal').textContent=s.proposal?s.binding+' → '+s.proposal+' · Trial '+Object.values(s.trial).filter(Boolean).length+'/5':s.history.join(', ')
+ $('approve').disabled=!s.ready;$('reserve').disabled=!s.ok
+ $('records').textContent='Reservations · '+(s.held.join(', ')||'None')
+ $('notice').textContent=msg
+}
+$('version').onchange=$('reset').onclick=()=>{state.select($('version').value);render('The lab reset the demo records.')}
+function review(title,detail,fn){$('title').textContent=title;$('detail').textContent=detail;$('cancel').onclick=()=>$('review').close();$('confirmAction').onclick=()=>{$('review').close();render(fn())};$('review').showModal()}
+$('approve').onclick=()=>{const s=state.inspect();review('Approve this repair?',s.binding+' → '+s.proposal+' · This change affects only the current demo.',()=>state.apply(s.revision,true)?'Repair complete. All five checks passed.':'Repair blocked.')}
+$('reserve').onclick=()=>{const id=Number($('book').value);review('Reserve this book?',books[id],()=>state.reserve(id,true)?'Reservation complete.':'The book already has a reservation or the action failed.')}
+$('download').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(state.inspect(),null,2)],{type:'application/json'}));a.download='agentbridge-report.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+render()
+try{const {boot}=await import('./runtime/index.js');await boot('#agent-app',{originUrl:new URL('./',import.meta.url).href,sandboxWorkerUrl:new URL('./runtime/sandbox-worker.js',import.meta.url).href});$('assistant-status').textContent='Select a model provider to start.'}catch(e){$('assistant-status').textContent='AI unavailable. Local tests remain available.';console.error(e)}

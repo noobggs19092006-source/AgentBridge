@@ -1,0 +1,7 @@
+target/
+node_modules/
+.env*
+*.pem
+*.key
+*.log
+__pycache__/
