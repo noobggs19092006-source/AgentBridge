@@ -131,7 +131,7 @@ function studio(score){
  function render(){
  panel.audit={total:rows.length,approved:patch.length}
  for(const r of rows)panel.audit[r.status]=(panel.audit[r.status]||0)+1
- el('summary').textContent=rows.length+' original controls · '+rows.filter(r=>r.status==='stable').length+' stable · '+patch.length+' approved. Changes affect the only.'
+ el('summary').textContent=rows.length+' original controls · '+rows.filter(r=>r.status==='stable').length+' stable · '+patch.length+' approved. Changes affect the export only.'
  el('undo').disabled=el('patch').disabled=!patch.length
  const list=el('changes');list.replaceChildren()
  for(const r of rows){

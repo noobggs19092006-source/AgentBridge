@@ -4,8 +4,11 @@ const fs=require('node:fs')
 const {pathToFileURL}=require('node:url')
 const path=require('node:path')
 async function check(){
- const browser=await chromium.launch({chromiumSandbox:true,...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{})})
+ // Snap may give the browser a different /tmp from the Node process.
+ const downloadsPath=fs.mkdtempSync(path.join(__dirname,'browser-downloads-'))
+ let browser
  try{
+ browser=await chromium.launch({downloadsPath,chromiumSandbox:true,...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{})})
  const p=await browser.newPage()
  p.setDefaultTimeout(8000)
  p.on('dialog',d=>d.accept())
@@ -24,7 +27,12 @@ async function check(){
  await p.selectOption('#example',{label:'Renamed control'})
  await p.click('#changes button');await p.click('#undo');await p.click('#changes button')
  const [dl]=await Promise.all([p.waitForEvent('download'),p.click('#patch')])
- const file=await dl.path()
+ assert.equal(dl.suggestedFilename(),'agentbridge-mapping.json')
+ const buffer=fs.readFileSync(await dl.path())
+ assert.deepEqual(JSON.parse(buffer.toString('utf8')),{
+   format:'agentbridge-id-map/v1',changes:[{from:'hold',to:'reserve-title'}]
+ })
+ const file={name:dl.suggestedFilename(),mimeType:'application/json',buffer}
  await p.goto(pathToFileURL(path.resolve('site/library.html')).href)
  await p.click('#rollback');await p.click('#attempt');assert.match(await p.textContent('#receipt'),/unavailable/)
  await p.setInputFiles('#map',file)
@@ -32,6 +40,8 @@ async function check(){
  await p.click('#attempt');assert.match(await p.textContent('#receipt'),/Reserved: The Data Atlas/)
  await p.click('#rollback');await p.click('#attempt');assert.match(await p.textContent('#receipt'),/unavailable/)
  assert.deepEqual(errors,[]);console.log('PASS browser repair, record and rollback')
- }finally{await browser.close()}
+ }finally{
+   try{await browser?.close()}finally{fs.rmSync(downloadsPath,{recursive:true,force:true})}
+ }
 }
 check().catch(e=>{console.error(e);process.exitCode=1})
