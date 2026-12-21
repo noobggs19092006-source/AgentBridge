@@ -1,0 +1,5 @@
+PASS 120 synthetic metadata cases plus ambiguity, duplicate, stable and invalid mapping checks
+100 pairs | JS / WASM ms 0.13 / 0.07
+1000 pairs | JS / WASM ms 1.39 / 0.71
+5000 pairs | JS / WASM ms 7.68 / 3.59
+10000 pairs | JS / WASM ms 14.92 / 6.89

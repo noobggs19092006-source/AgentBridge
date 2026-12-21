@@ -1,7 +1,9 @@
+import {studio} from './studio.js'
 import {state} from './site-actions.js'
 import {cases,books,load} from './engine.js'
 const $=id=>document.getElementById(id)
 const score=await load(await (await fetch('./core.wasm')).arrayBuffer())
+studio(score)
 function compare(){$('pct').textContent=score($('first').value,$('second').value).toFixed(1)+'%'}
 $('first').oninput=$('second').oninput=compare;compare()
 for(const k of Object.keys(cases))$('version').add(new Option(k,k))

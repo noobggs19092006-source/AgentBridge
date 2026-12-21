@@ -1,32 +1,26 @@
-# AgentBridge | Library integration lab
-Open AgentBridge.html in a modern browser. It runs locally without an API key.
-1. Start with Renamed function. Compare the labels and the purpose checks.
-2. Select Review repair, then Confirm. Verify 5/5 and reserve a book.
-3. Export the JSON report before you change the scenario. A reset clears the records.
-4. Try Incorrect result. The trial rejects a function that reserves the wrong book.
-5. Try Changed permission or Ambiguous match. Neither permits a repair.
+# AgentBridge · v0.2
+A browser tool for review of broken HTML control IDs. Rust WebAssembly ranks labels. Explicit contract checks decide which ID changes qualify for review. No login or provider key is necessary for local comparisons.
 
-The seven cases use local examples with explicit action metadata. The repair changes an in-memory function mapping. This prototype does not inspect arbitrary sites or edit source code. The Rust score ranks labels only. Consent, contract checks, uniqueness and a trial determine eligibility. The trial uses one book, so it cannot prove general correctness.
+## Try the repair
+1. Open AgentBridge.html. Download the North Hall example or use site/library.html.
+2. In North Hall, select Restore original ID. Select Try integration. The old ID fails.
+3. In AgentBridge, choose Renamed control. Review hold → reserve-title. Confirm the change and export the map.
+4. Import that JSON file in North Hall. Approve the change. Try the integration again and confirm the reservation. Check the book ID.
+5. Restore the original ID to reproduce the failure. The map uses local storage where available. Book records last for one page session.
+6. Compare two local HTML snapshots or paste fragments. Check the opposite-action and ambiguous cases.
 
-## Local checks from this folder
-    node test.mjs
-    node controls.mjs
-    cargo test --manifest-path core/Cargo.toml
-    bash build.sh
-    python3 offline.py
+## Scope
+The analyzer uses an inert HTML template. It reads up to 80 controls per snapshot and limits files to 500 KB. It supports explicit IDs, data-task and data-effect attributes. A stable status describes selected metadata only. A matching label cannot prove equal behavior. Never trust metadata alone. The analyzer does not execute uploaded code, infer arbitrary JavaScript behavior or write to external sites. Only the example consumes the ID map. The separate library lab simulates seven action changes.
 
-Use Node 22+, Python 3, Rust with wasm32-unknown-unknown. The build script extracts the original similarity function and adds a bounded byte buffer instead of the wasm-bindgen CLI. Each label can use up to 1024 UTF-8 bytes. controls.mjs simulates page controls, not a browser.
+## Verification
+Run bash verify.sh from the repository on Ubuntu. It expects the Cognizant clone under ~/Projects/AgentBridge/reference/agentic-web, Node 22+, Playwright and Chromium. Set CHROME_BIN for a custom path. For a new machine install Playwright and Chromium first. The script also detects the local Codex Playwright folder and Brave snap. The conformance tool may require Chrome specifically. See its README for optional live provider tests. Do not commit credentials.
+Use node test.mjs, node controls.mjs and node audit.mjs for local checks. The controls test uses a simulated page. The benchmark gives the median of nine warm Node runs with synthetic labels and includes JS-to-WASM conversion. These are neither browser timings nor production accuracy measurements. The 120 cases vary ten metadata patterns. The full browser and live model checks remain unverified.
+Rebuild with bash build.sh and python3 offline.py from the project root. The browser build uses the original Rust function with a bounded UTF-8 buffer. Use cargo test --locked --manifest-path core/Cargo.toml for native tests.
 
-## Full site with optional AI
-Use your local Cognizant clone. From this folder run:
-    R="$HOME/Projects/AgentBridge/reference/agentic-web"
-    node "$R/skills/agentify-website/scripts/build_network.mjs" site/agentbridge.hocon --manifest site/agent-manifest.json --check
-    node "$R/skills/agentify-website/scripts/serve_site.mjs" site --host 127.0.0.1 --port 8174
+## Hosting and privacy
+Publish only site/ as the static output directory on Cloudflare Pages. Keep _headers, .well-known, and the runtime. No build command or server secret is necessary. Open the assistant panel on the hosted page to select a provider with a visitor key. Provider requests may cost money. The assistant reads library results and aggregate HTML counts. It cannot approve a repair. Do not paste secrets into chat. Check the public URL with the official conformance script before submission.
+For a local preview use:
+    node ~/Projects/AgentBridge/reference/agentic-web/skills/agentify-website/scripts/serve_site.mjs site --host 127.0.0.1 --port 8174
 
-Open http://127.0.0.1:8174/ and expand Optional AI diagnosis. A provider may charge for model requests. The assistant can read the diagnostic report. Only the user can approve a repair. Never put keys in source files or reports.
-In another terminal use:
-    node "$HOME/Projects/AgentBridge/reference/agentic-web/conformance/check_site.mjs" http://127.0.0.1:8174/
-
-Browser checks, live model calls and official conformance remain unverified. Do not submit before these checks and public deployment.
-The runtime, assistant styles, mount and network templates come from https://github.com/cognizant-ai-labs/agentic-web. See COGNIZANT-LICENSE and site/runtime/LICENSE.txt.
+The runtime and modified assistant templates come from https://github.com/cognizant-ai-labs/agentic-web. See COGNIZANT-LICENSE and site/runtime/LICENSE.txt.
 59efd7299d35fc4b49153d3c8436178a2c523254

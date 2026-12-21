@@ -1,0 +1,30 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>North Hall · Library</title>
+<style>body{max-width:760px;padding:5vw;margin:auto;background:#f4f2e9;color:#143e34;font:17px/1.6 system-ui}h1{font:clamp(40px,7vw,72px) Georgia;margin:36px 0 10px}section,form{padding:24px;background:white;margin:20px 0;border-radius:16px}button,input,select{padding:12px;font:inherit;max-width:100%;box-sizing:border-box;border:1px solid #abc1bb;border-radius:9px;margin:5px 0}button{background:#16483c;color:white;cursor:pointer}output{display:block;font-weight:bold}a{color:inherit}small{display:block}</style>
+<a href="./">← AgentBridge</a><h1>North Hall Library</h1>Sample website · Local reservations only
+<form action="/reserve" method="post" id="desk">
+<label>Book <select required name="bookId"><option value="bk1">The Data Atlas</option><option value="bk2">Practical Robotics</option><option value="bk3">Learning Rust</option></select></label>
+<button id="reserve-title" data-task="reserve" data-effect="write">Reserve title</button>
+<output id="receipt" role="status"></output></form>
+<section><strong>Integration test</strong><p>The old integration expects #hold. Try it first. Import the map from the renamed control example and retry.</p>
+<label>Approved JSON map <input type=file id="map" accept=".json"></label>
+<p id="status"></p><button id="attempt">Try integration</button> <button id="rollback">Restore original ID</button>
+<small>Reload to clear reservations. This browser retains the approved map if local storage permits it.</small></section>
+<script>
+const get=id=>document.getElementById(id),key='north-hall-map-1',records=new Set()
+let target='hold'
+function setTarget(id){target=id;get('status').textContent='Integration target: #'+id;get('receipt').textContent='';try{localStorage.setItem(key,id)}catch{}}
+try{if(localStorage.getItem(key)==='reserve-title')target='reserve-title'}catch{}
+setTarget(target)
+get('desk').onsubmit=e=>{e.preventDefault();const b=e.target.elements.bookId,book=b.selectedOptions[0].text
+if(records.has(b.value)){get('receipt').textContent='Already reserved: '+book;return}
+if(!confirm('Reserve '+book+' in this demo?')){get('receipt').textContent='Cancelled';return}
+records.add(b.value);get('receipt').textContent='Reserved: '+book+' · '+b.value}
+get('attempt').onclick=()=>{const n=get(target);if(!n||n.dataset.task!=='reserve'||n.dataset.effect!=='write'||n.form!==get('desk')){get('receipt').textContent='Action unavailable: #'+target;return}n.click()}
+get('rollback').onclick=()=>setTarget('hold')
+get('map').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{
+if(f.size>4096)throw Error()
+const m=JSON.parse(await f.text())
+if(m.format!=='agentbridge-id-map/v1'||!Array.isArray(m.changes)||m.changes.length!==1||m.changes[0].from!=='hold'||m.changes[0].to!=='reserve-title')throw Error()
+if(confirm('Replace #hold with #reserve-title in the library?'))setTarget('reserve-title')
+}catch{get('receipt').textContent='Invalid library mapping. No change.'}}
+</script></html>

@@ -1,10 +1,11 @@
 from pathlib import Path
 import base64
 def read(f):return Path('site/'+f).read_text()
-html=read('index.html').split('<details>')[0].replace('<link rel=stylesheet href=assistant.css>','')+'<dialog'+read('index.html').split('<dialog')[1].split('<script')[0]
-js=read('engine.js').replace('export ','')+'\nconst state=lab(score);\n'
-app=read('app.js').split('try{const {boot}')[0].split('const $=')[1]
+page=read('index.html')
+html=page.split('<div>\n<section id="assistant"')[0].replace('<link rel=stylesheet href=assistant.css>','').replace('<a href="#assistant">Ask the agent</a>','')+'<dialog'+page.split('<dialog')[1].split('<script')[0]
+html=html.replace('href="library.html"', 'download="NorthHall.html" href="data:text/html;base64,'+base64.b64encode(read('library.html').encode()).decode()+'"').replace('Open sample library ↗','Download sample library')
+js=read('engine.js')+'\n'+read('contracts.js').replace('function compare(', 'function compareRows(')+'\n'+read('studio.js').split('\n',1)[1].replace('rows=compare(', 'rows=compareRows(')
+app='const $='+read('app.js').split('try{const {boot}')[0].split('const $=')[1]
 data=base64.b64encode(Path('site/core.wasm').read_bytes()).decode()
-app='const $='+app.replace("await (await fetch('./core.wasm')).arrayBuffer()","Uint8Array.from(atob('"+data+"'),c=>c.charCodeAt(0))")
-app=app.replace('function compare()', 'const state=lab(score);function compare()')
-Path('AgentBridge.html').write_text(html+'<script type=module>'+js.split('const state=lab(score);')[0]+app+'</script></html>')
+app=app.replace("await (await fetch('./core.wasm')).arrayBuffer()","Uint8Array.from(atob('"+data+"'),c=>c.charCodeAt(0))").replace('studio(score)','const state=lab(score);if(document.createElement)studio(score)')
+Path('AgentBridge.html').write_text(html+'<script type=module>'+js.replace('export ','')+'\n'+app+'</script></html>')
