@@ -17,7 +17,19 @@ async function main(){
   await page.waitForSelector('#changes button')
   const dir=require('node:path').resolve('releases','review')
   require('node:fs').mkdirSync(dir,{recursive:true})
-  const capture=async name=>page.screenshot({path:dir+'/'+name+'.png',fullPage:true,mask:[page.locator('#fps-meter')],maskColor:'transparent',style:'#fps-meter { visibility:hidden !important }'})
+  async function capture(name){
+    // A full-page capture at a nonzero offset clips the fixed background.
+    const size=page.viewportSize()
+    try{
+      await page.setViewportSize({width:1440,height:name==='repaired'?1440:1240})
+      await page.evaluate(async()=>{
+        await document.fonts.ready
+        window.scrollTo({top:0,behavior:'instant'})
+        await Promise.all(document.getAnimations().filter(a=>a.effect.getTiming().iterations!==Infinity).map(a=>a.finished.catch(()=>{})))
+      })
+      await page.screenshot({path:dir+'/'+name+'.png',style:'#fps-meter { visibility:hidden !important }'})
+    }finally{await page.setViewportSize(size)}
+  }
   await capture('inspector')
   await page.selectOption("#example",{label:"Two candidates"})
   await page.click("#localCheck")

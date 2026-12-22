@@ -73,3 +73,16 @@ Select Local check for a rule-based summary without a provider request. The pane
 Each inspection returns only the active tab. Switch to Repair tests for the library simulation. The Inspector returns the HTML summary. The summary includes up to eight issues with up to four numbered candidates each. It excludes raw labels and IDs. A match confirms only the declared attributes. A similarity score cannot prove the result of a website action.
 
 The runtime retries a model request once after HTTP 503 with a short delay. It skips long or unsupported Retry-After values. It never replays a website action. A retry can consume provider quota. The original turn deadline still applies.
+
+## Release review
+Run the following commands from the repository root. The optional document paths require local copies. No test publishes a document or contacts its original site.
+
+```bash
+python3 tests/snapshots.py /usr/share/doc/{restic/html/search.html,python3-passlib/html/index.html,zlib1g-dev/examples/zlib_how.html,python3-pip/html/search.html}
+bash package.sh
+python3 tests/release.py "releases/$(git rev-parse --short=12 HEAD)/AgentBridge-Pages.zip"
+```
+
+The local reference run used documentation from Restic (24 controls), Passlib (46) and zlib (4). All 74 controls matched their original snapshots. The test changed destinations or disabled controls and found no exportable repair. The pip search page exceeded the 80-control limit with 84 controls. Select a smaller HTML section for large pages. Counts vary by document version.
+
+The replay uses a DOM adapter and simulated changes. It does not run vendor scripts or measure production accuracy. Each timing uses the median of 21 comparisons without HTML parsing or rendering.

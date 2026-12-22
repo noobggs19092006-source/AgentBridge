@@ -34,3 +34,8 @@ The inspector checks declared information. It cannot prove what an arbitrary web
 6. Submit before 11 January 2027 at 21:30 IST. Keep the site free and available through 19 January at 06:00 IST.
 
 [Official rules](https://cognizant-agenticweb.devpost.com/rules)
+
+## Review notes
+Use the three screenshots from releases/review only after you check their contents. Keep credentials and provider settings out of the recording. For a short hotel demo, select Hotel · payment change. Ask “Which permission changed? Should I approve this repair?” Expect write → irreversible and a blocked repair. If the provider fails, show Local check and identify it as a local rule check. Keep the site private until approval.
+
+For Cloudflare Pages direct upload, select the Pages archive only. After publication, verify the root URL and check the response headers for the manifest and network JSON. Confirm that the public site serves the runtime, WebAssembly and both .well-known files. Run the public conformance check against the HTTPS address. Do not use --local-site for that check.

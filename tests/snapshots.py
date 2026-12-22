@@ -12,6 +12,7 @@ def metadata(source):
         controls.append(dict(tag=n.name,attrs=attrs(n),text=n.get_text(),form=attrs(form) if form else None,
             fields=[attrs(x) for x in form.select('input,select,textarea')] if form else []))
     return dict(ids=[x['id'] for x in soup.select('[id]')],controls=controls)
+import sys
 samples={}
 for name in ['guesthouse','marrow_point_pizza','harbor_tours']:
     file=root/(name+'_agentified')/'index.html'
@@ -19,4 +20,6 @@ for name in ['guesthouse','marrow_point_pizza','harbor_tours']:
 library=Path('site/library.html').read_text()
 samples['library']=metadata(library)
 samples['oldLibrary']=metadata(library.replace('id="reserve-title"','id="hold"').replace('Reserve title','Reserve book'))
+for index,arg in enumerate(sys.argv[1:]):
+    samples["external"+str(index)]=metadata(Path(arg).read_text(encoding="utf-8"))
 subprocess.run(['node','tests/replay.mjs'],input=json.dumps(samples),text=True,check=True)

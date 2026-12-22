@@ -32,3 +32,35 @@ for(const [name,count] of [['guesthouse',14],['marrow_point_pizza',8],['harbor_t
 const rows=compare(snapshot('oldLibrary'),snapshot('library'),score)
 assert.deepEqual(remap(rows,[],'hold','reserve-title'),[{from:'hold',to:'reserve-title'}])
 console.log('PASS North Hall exported contract')
+// Local third-party documents. The mutations simulate changes, not vendor releases.
+for(const key of Object.keys(samples).filter(k=>k.startsWith('external'))){
+ const input=samples[key]
+ if(input.controls.length>80){
+  assert.throws(()=>snapshot(key),/at most 80/)
+  console.log('LIMIT',key,input.controls.length,'controls, rejected intact')
+  continue
+ }
+ const original=snapshot(key)
+ assert(original.length>0)
+ const same=compare(original,snapshot(key),score)
+ assert(same.every(r=>['stable','unchanged'].includes(r.status)))
+ const changed=structuredClone(input)
+ for(const c of changed.controls){
+  if(c.tag==='a')c.attrs.href='/different'
+  else if(c.form)c.form.action='/different'
+  else c.attrs.disabled=''
+ }
+ samples.modified=changed
+ const updated=snapshot('modified')
+ const check=()=>compare(original,updated,score)
+ const result=check()
+ assert(result.every(r=>!r.to&&!['unchanged','stable'].includes(r.status)))
+ const timings=[]
+ for(let i=0;i<21;i++){
+  const start=performance.now()
+  check()
+  timings.push(performance.now()-start)
+ }
+ timings.sort((a,b)=>a-b)
+ console.log('PASS',key,original.length,'unchanged;',result.length,'mutations, no export; median comparison ms',timings[10].toFixed(2))
+}
