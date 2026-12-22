@@ -67,9 +67,9 @@ button.primary{color:#091b20;box-shadow:0 3px 22px #51ebd51c}
 .trace small{font-size:11px;letter-spacing:.18em}.trace .link{z-index:1;background:#18162d;border-color:var(--signal);box-shadow:0 0 32px #a591ff33}
 .trace div.wire{position:absolute;inset:14% 36%;padding:0;display:block;color:var(--signal);mask-image:linear-gradient(90deg,transparent,#000 26% 74%,transparent)}
 .wire svg{height:100%;width:100%;opacity:.76}.wire path:nth-child(odd){stroke:var(--iris);stroke-width:2;stroke-dasharray:22 12}
-.blocked .wire path,.ambiguous .wire path{animation:none;stroke-dasharray:3 8}
-.accepted .wire path{stroke:var(--mint);stroke-dasharray:none}
-@keyframes flow{to{stroke-dashoffset:-136}}
+.blocked .wire path,.ambiguous .wire path{stroke-dasharray:3 8;--travel:-132}
+.accepted .wire path{stroke:var(--mint);stroke-dasharray:28 6}
+@keyframes flow{to{stroke-dashoffset:var(--travel,-136)}}
 @keyframes reveal{from{opacity:.2;transform:translateY(7px)}}
 @keyframes orbit{to{transform:rotate(90deg)}}
 .evidence span{padding:6px 10px;border-radius:8px;background:#242434;font-size:12px}
@@ -176,9 +176,9 @@ button:disabled{opacity:.66}#theme{border-radius:22px;min-width:112px}
 }
 .trace small,.trace .left>span,.trace .right>span{line-height:24px}
 
-/* Keep the signal moving while a candidate is available.
-   The reduced-motion rule and blocked-state rules still take priority. */
-.proposed .wire path:nth-child(odd){animation:flow 2.4s linear infinite}
+/* Each loop covers whole dash periods. Only alternate strands move. */
+.inspection .wire path:nth-child(odd){animation:flow 2.4s linear infinite}
+.inspection[data-wire-paused] .wire path:nth-child(odd){animation-play-state:paused}
 
 /* The picker itself is a browser popover. Keep the native select so keyboard
    controls, form values and the existing change handlers continue to work. */
@@ -249,7 +249,6 @@ button,input,select,textarea,.picker select,.evidence span,header a[aria-current
  --agent-card:#f4faff;--agent-detail:#f9fcff;--agent-code:#e7f1fa
 }
 #assistant{overflow:visible}
-.inspection[data-wire-paused] .wire path{animation-play-state:paused}
 #agent-app .ns-agents{
  background:var(--agent-detail);color:var(--ink);padding:14px;
  border-color:var(--edge);border-radius:14px

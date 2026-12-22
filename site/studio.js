@@ -98,7 +98,7 @@ export function studio(score){
  item.append(more)}
  if(rows.length>1&&['stable','unchanged'].includes(r.status))same.append(item)
  else list.append(item)
- if(r.status==='proposed'&&!applied)visible?.observe(item)
+ visible?.observe(item)
  })
  if(count&&rows.length>1)list.append(same)
  }

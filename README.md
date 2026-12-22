@@ -56,9 +56,9 @@ Design references from [Richard Eve's reel](https://www.instagram.com/reel/DhHv0
 
 The dashboard starts in dark mode. Select Light mode to change the theme. The browser stores the choice when local storage is available. Open AI model settings below the chat to select a provider.
 
-The dashboard uses continuous animation for proposed links. The animation stops for blocked cases and follows the reduced-motion setting. On browsers with customizable native selects, the scenario and book pickers use the same glass palette. Older browsers keep their native menu. The sample library has a separate dark/light switch. It inherits the dashboard theme until the visitor chooses a library theme.
+All visible comparison lines move continuously unless the visitor requests reduced motion. A red cross still indicates a blocked repair. On browsers with customizable native selects, the scenario and book pickers use the same glass palette. Older browsers keep their native menu. The sample library has a separate dark/light switch. It inherits the dashboard theme until the visitor chooses a library theme.
 
-The normal dashboard uses static glass reflections and limits backdrop blur to open menus. It pauses proposed-link animations outside the viewport. Add `?fps=1` to the page URL to see the approximate frame callback rate and the longest frame gap in each sample. The number depends on the display, browser and active workload. It is not a GPU benchmark. The hosted UI test checks the agent card and detail window in both themes.
+The normal dashboard uses static glass reflections and limits backdrop blur to open menus. It pauses comparison animations outside the viewport. Add `?fps=1` to the page URL to see the approximate frame callback rate and the longest frame gap in each sample. The number depends on the display, browser and active workload. It is not a GPU benchmark. The hosted UI test checks the agent card and detail window in both themes.
 
 ## Review version 0.8
 - Open Repair tests. Follow the three steps above the checks. Only the simulated library runs a trial.

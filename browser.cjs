@@ -37,6 +37,16 @@ async function check(){
  await p.emulateMedia({reducedMotion:'reduce'})
  assert.equal(await signal.evaluate(n=>getComputedStyle(n).animationName),'none')
  await p.emulateMedia({reducedMotion:'no-preference'})
+ for(const label of await p.locator('#example option:not([value="custom"])').allTextContents()){
+   await p.selectOption('#example',{label})
+   await signal.scrollIntoViewIfNeeded()
+   await p.waitForFunction(()=>{
+     const path=document.querySelector('.wire path')
+     return path?.getAnimations().some(a=>a.playState==='running'&&a.currentTime>80&&a.effect.getTiming().iterations===Infinity)
+   },null,{timeout:3000})
+   if(label.startsWith('Hotel'))assert.equal(await p.locator('#changes button').count(),0)
+ }
+ await p.selectOption('#example',{label:'Renamed control'})
  const glassSupported=await p.evaluate(()=>CSS.supports('appearance','base-select')&&CSS.supports('selector(::picker(select))'))
  if(glassSupported){
    const select=p.locator('#example')
