@@ -69,3 +69,18 @@ test('Field event handler changes require review',()=>{
  const b=input({}, {attributes:[{name:'onchange',value:'new()'}]})
  assert.equal(compareFields([a],[b])[0].status,'blocked')
 })
+
+test('Detached form attributes resolve external fields independently of form.elements',()=>{
+ const get=(id,value)=>{
+  const form={id:'desk',elements:[],getAttribute:k=>k==='action'?'/reserve':null,hasAttribute:()=>false}
+  const field=input({form:'desk',value})
+  const button={id,textContent:'Reserve book',localName:'button',type:'submit',name:'',dataset:{task:'reserve',effect:'write'},form,getAttribute:()=>null,hasAttribute:()=>false,matches:()=>false,closest:()=>null}
+  globalThis.document={createElement:()=>({content:{querySelector:()=>null,querySelectorAll:s=>s==='[id]'?[form,button]:s.startsWith('input[form]')?[field]:[button]}})}
+  return snapshot('fixture')
+ }
+ const before=get('hold','bk1')
+ const changed=compare(before,get('reserve-title','bk2'),()=>100)
+ assert.equal(changed[0].status,'blocked')
+ assert(changed[0].options[0].faults.includes('Form fields changed'))
+ assert.equal(compare(before,get('reserve-title','bk1'),()=>100)[0].status,'proposed')
+})

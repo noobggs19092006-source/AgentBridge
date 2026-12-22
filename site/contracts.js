@@ -136,15 +136,28 @@ export function snapshot(html){
  if(controls.length>1500)throw Error('Select a smaller HTML section with at most 1500 controls.')
  const baseUrl=root.querySelector('base[href]')?.getAttribute('href')
  const baseTarget=root.querySelector('base[target]')?.getAttribute('target')
+ // Template content is inert. Some browsers do not associate fields that
+ // use form="id" in a detached document fragment. Resolve them explicitly.
+ const associated=new Map()
+ for(const field of root.querySelectorAll('input[form],select[form],textarea[form]')){
+ const id=field.getAttribute('form')
+ if(!id)continue
+ if(!associated.has(id))associated.set(id,[])
+ associated.get(id).push(field)
+ }
  const forms=new Map()
  return controls.map(n=>{
  const form=n.form
  if(form&&!forms.has(form)){
  const elements=form.elements?Array.from(form.elements):[...form.querySelectorAll('input,select,textarea')]
- const fields=elements.filter(x=>(!x.localName||['input','select','textarea'].includes(x.localName))&&!['button','submit','reset','image'].includes(x.type)).map(fieldMetadata)
+ const linked=form.id?associated.get(form.id)||[]:[]
+ const members=[...new Set([...elements.filter(x=>x.getAttribute('form')===null||x.getAttribute('form')===form.id),...linked])]
+ // Preserve document order, including fields before or after the form.
+ if(linked.length)members.sort((a,b)=>a===b?0:a.compareDocumentPosition(b)&4?-1:1)
+ const fields=members.filter(x=>(!x.localName||['input','select','textarea'].includes(x.localName))&&!['button','submit','reset','image'].includes(x.type)).map(fieldMetadata)
  forms.set(form,JSON.stringify(fields))
  }
  const label=(n.getAttribute('aria-label')||n.textContent||n.getAttribute('value')||n.id||'Unnamed control').trim().replace(/\s+/g,' ')
- return {id:n.id,label:label.slice(0,100),truncated:label.length>100,task:n.dataset.task||'',effect:n.dataset.effect||'',kind:JSON.stringify([n.localName,n.type,n.name,n.getAttribute('role'),n.getAttribute('value')]),disabled:!!(n.matches(':disabled,[aria-disabled=true]')||n.closest('[hidden],[inert],[aria-hidden=true]')||dupes.has(n.id)||n.hasAttribute('form')),fields:forms.get(form)||'[]',behavior:JSON.stringify([handlers(n),handlers(form)]),unsafeDestination:[baseUrl,n.getAttribute('href'),n.getAttribute('formaction'),form?.getAttribute('action')].some(unsafeDestination),route:JSON.stringify([baseUrl,baseTarget,n.getAttribute('href'),n.getAttribute('target'),n.getAttribute('download'),n.getAttribute('ping'),form?.getAttribute('action'),form?.getAttribute('method'),n.getAttribute('formaction'),n.getAttribute('formmethod'),form?.getAttribute('enctype'),n.getAttribute('formtarget'),n.hasAttribute('formnovalidate'),form?.getAttribute('target'),form?.hasAttribute('novalidate'),n.getAttribute('formenctype')])}
+ return {id:n.id,label:label.slice(0,100),truncated:label.length>100,task:n.dataset.task||'',effect:n.dataset.effect||'',kind:JSON.stringify([n.localName,n.type,n.name,n.getAttribute('role'),n.getAttribute('value')]),disabled:!!(n.matches(':disabled,[aria-disabled=true]')||n.closest('[hidden],[inert],[aria-hidden=true]')||dupes.has(n.id)||dupes.has(form?.id)||n.hasAttribute('form')),fields:forms.get(form)||'[]',behavior:JSON.stringify([handlers(n),handlers(form)]),unsafeDestination:[baseUrl,n.getAttribute('href'),n.getAttribute('formaction'),form?.getAttribute('action')].some(unsafeDestination),route:JSON.stringify([baseUrl,baseTarget,n.getAttribute('href'),n.getAttribute('target'),n.getAttribute('download'),n.getAttribute('ping'),form?.getAttribute('action'),form?.getAttribute('method'),n.getAttribute('formaction'),n.getAttribute('formmethod'),form?.getAttribute('enctype'),n.getAttribute('formtarget'),n.hasAttribute('formnovalidate'),form?.getAttribute('target'),form?.hasAttribute('novalidate'),n.getAttribute('formenctype')])}
  })
 }

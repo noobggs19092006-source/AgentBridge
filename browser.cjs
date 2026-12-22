@@ -101,6 +101,21 @@ async function check(){
  await p.click('#analyze')
  assert.match(await p.textContent('#changes'),/Form fields changed/)
  assert.equal(await p.locator('#changes article button').count(),0)
+ // Unchanged external fields preserve valid repairs; changes to their order do not.
+ await p.fill('#oldHtml',form('hold','bk1'))
+ await p.fill('#newHtml',form('reserve-title','bk1'))
+ await p.click('#analyze')
+ assert.equal(await p.locator('#changes article button').count(),1)
+ const ordered=(id,reverse)=> {
+  const field='<input form="desk" name="bookId" value="bk1">'
+  const inner='<form id="desk" action="/reserve"><input name="bookId" value="bk2"><button id="'+id+'" data-task="reserve" data-effect="write">Reserve book</button></form>'
+  return reverse?inner+field:field+inner
+ }
+ await p.fill('#oldHtml',ordered('hold',false))
+ await p.fill('#newHtml',ordered('reserve-title',true))
+ await p.click('#analyze')
+ assert.match(await p.textContent('#changes'),/Form fields changed/)
+ assert.equal(await p.locator('#changes article button').count(),0)
  const large=Array.from({length:1500},(_,i)=>'<a href="/item/'+i+'">Item '+i+'</a>').join('')
  await p.fill('#oldHtml',large)
  await p.fill('#newHtml',large.replace('/item/1499','/different'))
