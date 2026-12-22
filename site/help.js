@@ -8,6 +8,7 @@ export function explain(audit){
   if(s.status==='suggestion')return prefix+'Label match only. Verify the contract.'
   return prefix+s.issues.join(', ')+'. Permission: '+s.originalPermission+' → '+s.targetPermission+'. Check the source.'
  })
+ if(audit.limited)details.unshift(audit.limited+" large groups require a smaller section. No automatic match.")
  if(audit.reasons.removed)details.unshift(audit.reasons.removed+' missing targets. Restore the control.')
  return details.join('\n')||'No repair proposal. Check the inspector for unchanged or inactive controls.'
 }

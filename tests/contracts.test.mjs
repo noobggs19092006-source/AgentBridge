@@ -51,7 +51,7 @@ test('No raw identifiers, text, destinations or HTML in model summaries',()=>{
  assert(!JSON.stringify(report).includes('sensitive'))
 })
 test('Unicode size boundary rejects oversized pasted HTML',()=>{
- assert.throws(()=>snapshot('€'.repeat(166667)),/500 KB/)
+ assert.throws(()=>snapshot('€'.repeat(1666667)),/5 MB/)
 })
 test('No match for unrecognized labels',()=>assert.equal(infer('Proceed'),'unknown'))
 test('A sibling change leaves an ID-free control unchanged',()=>{

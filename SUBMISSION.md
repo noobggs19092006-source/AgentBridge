@@ -39,3 +39,6 @@ The inspector checks declared information. It cannot prove what an arbitrary web
 Use the three screenshots from releases/review only after you check their contents. Keep credentials and provider settings out of the recording. For a short hotel demo, select Hotel · payment change. Ask “Which permission changed? Should I approve this repair?” Expect write → irreversible and a blocked repair. If the provider fails, show Local check and identify it as a local rule check. Keep the site private until approval.
 
 For Cloudflare Pages direct upload, select the Pages archive only. After publication, verify the root URL and check the response headers for the manifest and network JSON. Confirm that the public site serves the runtime, WebAssembly and both .well-known files. Run the public conformance check against the HTTPS address. Do not use --local-site for that check.
+
+## Optional evidence for the demo
+The local replay covered 1,796 controls in 12 independent HTML documents. The largest document contained 1,361 controls. All original controls matched unchanged copies. After simulated route or availability changes, no control qualified for automatic export. The test did not run scripts on live websites. Show the change list before the unchanged controls. Use the local rule check if the model cannot answer.

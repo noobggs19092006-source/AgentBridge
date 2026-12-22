@@ -26,7 +26,8 @@ export function studio(score){
  <section id="sources" hidden>
  <div class="pair"><label>Original HTML<input id="oldFile" type="file" accept=".htm,.html"><textarea id="oldHtml" aria-label="Original source" spellcheck="false"></textarea></label>
  <label>Updated HTML<input id="newFile" type="file" accept=".htm,.html"><textarea id="newHtml" aria-label="Updated source" spellcheck="false"></textarea></label></div>
- <nav><small>Up to 500 KB per file · Scripts stay inactive</small><button class="primary" id="analyze">Compare versions</button></nav></section>
+ <nav><small>Up to 5 MB · 1,500 controls per file · Scripts stay inactive</small><button class="primary" id="analyze">Compare versions</button></nav></section>
+ <details class="tour"><summary>Try the demo in three steps</summary><ol><li>Choose Renamed control. Compare the old and new IDs.</li><li>Review the repair and export the map. Import it in the sample library.</li><li>Choose Hotel · payment change. Check why AgentBridge blocks the payment.</li></ol></details>
  <p role="status" id="summary"></p><div id="changes"></div>
  <nav class="tools"><button id="auditFile">Save audit</button><div><button id="undo">Undo approval</button> <button class="primary" id="patch">Export mapping ↓</button></div></nav>
  <details><summary>Repair history · <span id="eventCount">0</span></summary>
@@ -39,12 +40,13 @@ export function studio(score){
   el('eventCount').textContent=String(events.length)
   el('timeline').replaceChildren(...events.map(e=>make('li','',e.time.slice(11,19)+' UTC · '+e.scenario+' · '+e.message)))
  }
+ let page=0
  let rows=[],patch=[],generation=0
  // Only links in or near the viewport need to animate.
  const visible=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{
   for(const entry of entries)entry.target.toggleAttribute('data-wire-paused',!entry.isIntersecting)
  },{rootMargin:'120px'}):null
- function clear(){if(patch.length)logEvent("Source change cleared "+patch.length+" approvals");visible?.disconnect();panel.audit=null;rows=[];patch=[];el('changes').replaceChildren();el('summary').textContent='Compare both versions to inspect the changes.';el('undo').disabled=el('patch').disabled=el('auditFile').disabled=true}
+ function clear(){page=0;if(patch.length)logEvent("Source change cleared "+patch.length+" approvals");visible?.disconnect();panel.audit=null;rows=[];patch=[];el('changes').replaceChildren();el('summary').textContent='Compare both versions to inspect the changes.';el('undo').disabled=el('patch').disabled=el('auditFile').disabled=true}
  function make(tag,cls,value){const n=document.createElement(tag);n.className=cls;n.textContent=value;return n}
  function side(name,id,label,cls){
  const n=make('div',cls,'');n.append(make('small','',name),make('strong','',id?'#'+id:'No ID'),make('span','',label));return n}
@@ -54,10 +56,22 @@ export function studio(score){
  el('undo').disabled=el('patch').disabled=!patch.length;el('auditFile').disabled=!rows.length
  const list=el('changes');visible?.disconnect();list.replaceChildren()
  const same=make('details','unchangedGroup','')
- const count=(audit.unchanged||0)+(audit.stable||0)
+ const ordered=rows.map((r,i)=>({r,i,same:['stable','unchanged'].includes(r.status)})).sort((a,b)=>Number(a.same)-Number(b.same))
+ const batch=ordered.slice(page*12,page*12+12)
+ const count=batch.filter(entry=>entry.same).length
+ if(rows.length>12){
+  const nav=make('nav','pages','')
+  const prev=make('button','','Previous'),nextPage=make('button','','Next')
+  prev.disabled=page===0
+  nextPage.disabled=(page+1)*12>=rows.length
+  prev.onclick=()=>{page--;render()}
+  nextPage.onclick=()=>{page++;render()}
+  nav.append(prev,make('span','', 'Page '+(page+1)+' of '+Math.ceil(rows.length/12)+' · Changes first'),nextPage)
+  list.append(nav)
+ }
  same.append(make('summary','',count+' unchanged · View controls'))
  const labels={stable:'Same contract',unchanged:'Same markup',review:'Check the control',proposed:'Review a repair',blocked:'Repair blocked',suggestion:'Possible match',ambiguous:'Multiple matches'}
- rows.forEach((r,i)=>{
+ batch.forEach(({r,i})=>{
  const applied=patch.some(p=>p.from===r.from)
  const item=make('article','inspection '+(applied?'accepted':r.status),'')
  const line=make('nav','decision',''),b=r.options[0]
@@ -67,7 +81,7 @@ export function studio(score){
  link.setAttribute('aria-hidden','true')
  const glyph=applied?'M5 12l5 5 9-10':r.status==='blocked'?'M6 6l12 12M6 18L18 6':'M3 12H21M14 5L21 12L14 19'
  link.innerHTML='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="'+glyph+'"/></svg>'
- trace.append(side('Original',r.from,r.label,'left'),link,side('Updated',b?.id,b?.label||'No replacement','right'))
+ trace.append(side('Original',r.from,r.label,'left'),link,side('Updated',b?.id,r.limited?'Narrow the comparison':b?.label||'No replacement','right'))
  const wire=make('div','wire','')
  wire.setAttribute('aria-hidden','true')
  const paths=Array.from({length:19},(_,j)=>{
@@ -86,7 +100,8 @@ export function studio(score){
  else if(r.status==='suggestion')note.textContent='Both labels suggest “'+r.original+'”. Check the action. Both controls need unique IDs, a task and a permission before export.'
  else if(r.status==='unchanged')note.textContent=r.inactive?'Same markup. The control is inactive or ambiguous.':'The inspected attributes match. Neither version declares a task or permission.'
  else if(r.status==='stable')note.textContent='The ID and declared contract match. No repair required.'
- else if(!b)note.textContent='The updated file has no controls.'
+ else if(r.limited)note.textContent='More than 32 controls share the same type and destination. Compare a smaller section. No export.'
+ else if(!b)note.textContent='No matching control type and destination.'
  else if(b.faults.length)note.textContent=b.faults.join(' · ')
  else note.textContent='Same task and permission. The form fields and destination match.'
  const footer=make('nav','evidence','')
@@ -120,7 +135,7 @@ export function studio(score){
  const box=el(side+'Html'),file=el(side+'File')
  box.oninput=()=>{file.value='';el('example').value='custom';clear()}
  file.onchange=async()=>{const f=file.files[0],token=generation;clear();box.value='';el('example').value='custom';if(!f)return
- if(f.size>500000){el('summary').textContent='File exceeds 500 KB.';return}
+ if(f.size>5000000){el('summary').textContent='File exceeds 5 MB.';return}
  try{const html=await f.text();if(token===generation&&file.files[0]===f){box.value=html;clear()}}catch{el('summary').textContent='Cannot read file.'}}}
  function save(name,object){const a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(new Blob([JSON.stringify(object,null,2)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
  el('analyze').onclick=run;el('undo').onclick=()=>{const last=patch.pop();if(last)logEvent('Undid #'+last.from+' → #'+last.to);render()}

@@ -318,9 +318,24 @@ button,input,select,textarea,.picker select,.evidence span,header a[aria-current
 }
 #notice:not(:empty){margin-top:14px;padding:12px 16px;border-radius:12px}
 #agent-app .ns-msg.bot p{color:var(--ink);font-size:inherit}
+.tour,.pages,#timeline{background:var(--glass);border:1px solid var(--edge);border-radius:14px}
+.tour{padding:12px 16px;margin:12px 0}
+.tour li{margin:6px 0}
+.pages{padding:10px;margin-bottom:12px}
+#timeline{list-style:none;padding:4px 14px;max-height:320px}
+#timeline li{padding:12px 0;line-height:1.6}
+#timeline li:first-child{color:var(--mint)}
+#timeline li:last-child{border:0}
+#studio .inspection{overflow-wrap:anywhere}
+@media(max-width:560px){
+ .pages span{order:-1;width:100%;text-align:center}
+ #studio .tools>div{display:flex;flex-wrap:wrap;gap:8px}
+ #studio textarea,#studio input{min-width:0;width:100%}
+ .pair>*{min-width:0}
+}
 </style>
 <header><strong><svg aria-hidden="true" width="40" height="36" viewBox="0 0 40 36" fill="none" stroke-width="4"><path stroke="#438bff" d="M2 28 13 8q3-5 6 0l11 20"/><path stroke="#00d4ff" d="M10 28 21 8q3-5 6 0l11 20"/></svg>AgentBridge</strong>
-<nav aria-label="Workspace"><a href="#studio">Inspector</a><a href="#lab">Repair tests</a></nav><a download="NorthHall.html" href="data:text/html;base64,PCFkb2N0eXBlIGh0bWw+PGh0bWwgbGFuZz1lbj48bWV0YSBjaGFyc2V0PXV0Zi04PjxtZXRhIG5hbWU9dmlld3BvcnQgY29udGVudD0id2lkdGg9ZGV2aWNlLXdpZHRoLGluaXRpYWwtc2NhbGU9MSI+PHRpdGxlPk5vcnRoIEhhbGwgwrcgTGlicmFyeTwvdGl0bGU+CjxzdHlsZT5ib2R5e21heC13aWR0aDo3NjBweDtwYWRkaW5nOjV2dzttYXJnaW46YXV0bztiYWNrZ3JvdW5kOiNmNGYyZTk7Y29sb3I6IzE0M2UzNDtmb250OjE3cHgvMS42IHN5c3RlbS11aX1oMXtmb250OmNsYW1wKDQwcHgsN3Z3LDcycHgpIEdlb3JnaWE7bWFyZ2luOjM2cHggMCAxMHB4fXNlY3Rpb24sZm9ybXtwYWRkaW5nOjI0cHg7YmFja2dyb3VuZDp3aGl0ZTttYXJnaW46MjBweCAwO2JvcmRlci1yYWRpdXM6MTZweH1idXR0b24saW5wdXQsc2VsZWN0e3BhZGRpbmc6MTJweDtmb250OmluaGVyaXQ7bWF4LXdpZHRoOjEwMCU7Ym94LXNpemluZzpib3JkZXItYm94O2JvcmRlcjoxcHggc29saWQgI2FiYzFiYjtib3JkZXItcmFkaXVzOjlweDttYXJnaW46NXB4IDB9YnV0dG9ue2JhY2tncm91bmQ6IzE2NDgzYztjb2xvcjp3aGl0ZTtjdXJzb3I6cG9pbnRlcn1vdXRwdXR7ZGlzcGxheTpibG9jaztmb250LXdlaWdodDpib2xkfWF7Y29sb3I6aW5oZXJpdH1zbWFsbHtkaXNwbGF5OmJsb2NrfQo6cm9vdFtkYXRhLXRoZW1lPSJkYXJrIl17Y29sb3Itc2NoZW1lOmRhcms7YmFja2dyb3VuZDojMGYxODE3fQo6cm9vdFtkYXRhLXRoZW1lPSJkYXJrIl0gYm9keXtiYWNrZ3JvdW5kOiMwZjE4MTc7Y29sb3I6I2UwZWZlOX0KOnJvb3RbZGF0YS10aGVtZT0iZGFyayJdIHNlY3Rpb24sOnJvb3RbZGF0YS10aGVtZT0iZGFyayJdIGZvcm17YmFja2dyb3VuZDojMWEyOTI2O2JvcmRlcjoxcHggc29saWQgIzM1NGM0NX0KOnJvb3RbZGF0YS10aGVtZT0iZGFyayJdIGJ1dHRvbntiYWNrZ3JvdW5kOiMyMTU5NGI7Ym9yZGVyLWNvbG9yOiM0NDdiNmR9Cjpyb290W2RhdGEtdGhlbWU9ImRhcmsiXSBpbnB1dCw6cm9vdFtkYXRhLXRoZW1lPSJkYXJrIl0gc2VsZWN0e2JhY2tncm91bmQ6IzE0MjMxZjtjb2xvcjojZTBlZmU5O2JvcmRlci1jb2xvcjojNTQ3MzZhfQo6cm9vdFtkYXRhLXRoZW1lPSJkYXJrIl0gaW5wdXQ6OmZpbGUtc2VsZWN0b3ItYnV0dG9ue2NvbG9yOiNlMGVmZTk7YmFja2dyb3VuZDojMjk0YzQyO2JvcmRlcjoxcHggc29saWQgIzU0NzM2YTtib3JkZXItcmFkaXVzOjVweDtwYWRkaW5nOjRweCA4cHh9Ci50aGVtZS1iYXJ7ZGlzcGxheTpmbGV4O2p1c3RpZnktY29udGVudDpzcGFjZS1iZXR3ZWVuO2FsaWduLWl0ZW1zOmNlbnRlcjtmbGV4LXdyYXA6d3JhcDtnYXA6MTJweH0KI2xpYnJhcnktdGhlbWV7Zm9udC1zaXplOjE0cHg7cGFkZGluZzo4cHggMTNweH0KOmZvY3VzLXZpc2libGV7b3V0bGluZTozcHggc29saWQgIzYzYTg5YjtvdXRsaW5lLW9mZnNldDozcHh9Cjwvc3R5bGU+CjxkaXYgY2xhc3M9InRoZW1lLWJhciI+PGEgaHJlZj0iLi8iPuKGkCBBZ2VudEJyaWRnZTwvYT48YnV0dG9uIGlkPSJsaWJyYXJ5LXRoZW1lIiB0eXBlPSJidXR0b24iPkxpZ2h0IG1vZGU8L2J1dHRvbj48L2Rpdj48aDE+Tm9ydGggSGFsbCBMaWJyYXJ5PC9oMT5TYW1wbGUgd2Vic2l0ZSDCtyBMb2NhbCByZXNlcnZhdGlvbnMgb25seQo8Zm9ybSBhY3Rpb249Ii9yZXNlcnZlIiBtZXRob2Q9InBvc3QiIGlkPSJkZXNrIj4KPGxhYmVsPkJvb2sgPHNlbGVjdCByZXF1aXJlZCBuYW1lPSJib29rSWQiPjxvcHRpb24gdmFsdWU9ImJrMSI+VGhlIERhdGEgQXRsYXM8L29wdGlvbj48b3B0aW9uIHZhbHVlPSJiazIiPlByYWN0aWNhbCBSb2JvdGljczwvb3B0aW9uPjxvcHRpb24gdmFsdWU9ImJrMyI+TGVhcm5pbmcgUnVzdDwvb3B0aW9uPjwvc2VsZWN0PjwvbGFiZWw+CjxidXR0b24gaWQ9InJlc2VydmUtdGl0bGUiIGRhdGEtdGFzaz0icmVzZXJ2ZSIgZGF0YS1lZmZlY3Q9IndyaXRlIj5SZXNlcnZlIHRpdGxlPC9idXR0b24+CjxvdXRwdXQgaWQ9InJlY2VpcHQiIHJvbGU9InN0YXR1cyI+PC9vdXRwdXQ+PC9mb3JtPgo8c2VjdGlvbj48c3Ryb25nPkludGVncmF0aW9uIHRlc3Q8L3N0cm9uZz48cD5UaGUgb2xkIGludGVncmF0aW9uIGV4cGVjdHMgI2hvbGQuIFRyeSBpdCBmaXJzdC4gSW1wb3J0IHRoZSBtYXAgZnJvbSB0aGUgcmVuYW1lZCBjb250cm9sIGV4YW1wbGUgYW5kIHJldHJ5LjwvcD4KPGxhYmVsPkFwcHJvdmVkIEpTT04gbWFwIDxpbnB1dCB0eXBlPWZpbGUgaWQ9Im1hcCIgYWNjZXB0PSIuanNvbiI+PC9sYWJlbD4KPHAgaWQ9InN0YXR1cyI+PC9wPjxidXR0b24gaWQ9ImF0dGVtcHQiPlRyeSBpbnRlZ3JhdGlvbjwvYnV0dG9uPiA8YnV0dG9uIGlkPSJyb2xsYmFjayI+UmVzdG9yZSBvcmlnaW5hbCBJRDwvYnV0dG9uPgo8c21hbGw+UmVsb2FkIHRvIGNsZWFyIHJlc2VydmF0aW9ucy4gVGhpcyBicm93c2VyIHJldGFpbnMgdGhlIGFwcHJvdmVkIG1hcCBpZiBsb2NhbCBzdG9yYWdlIHBlcm1pdHMgaXQuPC9zbWFsbD48L3NlY3Rpb24+CjxzY3JpcHQ+CmNvbnN0IGdldD1pZD0+ZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoaWQpLGtleT0nbm9ydGgtaGFsbC1tYXAtMScscmVjb3Jkcz1uZXcgU2V0KCkKY29uc3QgdGhlbWVLZXk9J25vcnRoLWhhbGwudGhlbWUnCmxldCBsaWdodD1mYWxzZQp0cnl7bGlnaHQ9KGxvY2FsU3RvcmFnZS5nZXRJdGVtKHRoZW1lS2V5KXx8bG9jYWxTdG9yYWdlLmdldEl0ZW0oJ2FnZW50YnJpZGdlLnRoZW1lJykpPT09J2xpZ2h0J31jYXRjaHt9CmZ1bmN0aW9uIGFwcGx5VGhlbWUoKXsKIGRvY3VtZW50LmRvY3VtZW50RWxlbWVudC5kYXRhc2V0LnRoZW1lPWxpZ2h0PydsaWdodCc6J2RhcmsnCiBnZXQoJ2xpYnJhcnktdGhlbWUnKS50ZXh0Q29udGVudD1saWdodD8nRGFyayBtb2RlJzonTGlnaHQgbW9kZScKfQphcHBseVRoZW1lKCkKZ2V0KCdsaWJyYXJ5LXRoZW1lJykub25jbGljaz0oKT0+ewogbGlnaHQ9IWxpZ2h0O2FwcGx5VGhlbWUoKQogdHJ5e2xvY2FsU3RvcmFnZS5zZXRJdGVtKHRoZW1lS2V5LGxpZ2h0PydsaWdodCc6J2RhcmsnKX1jYXRjaHt9Cn0KbGV0IHRhcmdldD0naG9sZCcKZnVuY3Rpb24gc2V0VGFyZ2V0KGlkKXt0YXJnZXQ9aWQ7Z2V0KCdzdGF0dXMnKS50ZXh0Q29udGVudD0nSW50ZWdyYXRpb24gdGFyZ2V0OiAjJytpZDtnZXQoJ3JlY2VpcHQnKS50ZXh0Q29udGVudD0nJzt0cnl7bG9jYWxTdG9yYWdlLnNldEl0ZW0oa2V5LGlkKX1jYXRjaHt9fQp0cnl7aWYobG9jYWxTdG9yYWdlLmdldEl0ZW0oa2V5KT09PSdyZXNlcnZlLXRpdGxlJyl0YXJnZXQ9J3Jlc2VydmUtdGl0bGUnfWNhdGNoe30Kc2V0VGFyZ2V0KHRhcmdldCkKZ2V0KCdkZXNrJykub25zdWJtaXQ9ZT0+e2UucHJldmVudERlZmF1bHQoKTtjb25zdCBiPWUudGFyZ2V0LmVsZW1lbnRzLmJvb2tJZCxib29rPWIuc2VsZWN0ZWRPcHRpb25zWzBdLnRleHQKaWYocmVjb3Jkcy5oYXMoYi52YWx1ZSkpe2dldCgncmVjZWlwdCcpLnRleHRDb250ZW50PSdBbHJlYWR5IHJlc2VydmVkOiAnK2Jvb2s7cmV0dXJufQppZighY29uZmlybSgnUmVzZXJ2ZSAnK2Jvb2srJyBpbiB0aGlzIGRlbW8/Jykpe2dldCgncmVjZWlwdCcpLnRleHRDb250ZW50PSdDYW5jZWxsZWQnO3JldHVybn0KcmVjb3Jkcy5hZGQoYi52YWx1ZSk7Z2V0KCdyZWNlaXB0JykudGV4dENvbnRlbnQ9J1Jlc2VydmVkOiAnK2Jvb2srJyDCtyAnK2IudmFsdWV9CmdldCgnYXR0ZW1wdCcpLm9uY2xpY2s9KCk9Pntjb25zdCBuPWdldCh0YXJnZXQpO2lmKCFufHxuLmRhdGFzZXQudGFzayE9PSdyZXNlcnZlJ3x8bi5kYXRhc2V0LmVmZmVjdCE9PSd3cml0ZSd8fG4uZm9ybSE9PWdldCgnZGVzaycpKXtnZXQoJ3JlY2VpcHQnKS50ZXh0Q29udGVudD0nQWN0aW9uIHVuYXZhaWxhYmxlOiAjJyt0YXJnZXQ7cmV0dXJufW4uY2xpY2soKX0KZ2V0KCdyb2xsYmFjaycpLm9uY2xpY2s9KCk9PnNldFRhcmdldCgnaG9sZCcpCmdldCgnbWFwJykub25jaGFuZ2U9YXN5bmMgZT0+e2NvbnN0IGY9ZS50YXJnZXQuZmlsZXNbMF07ZS50YXJnZXQudmFsdWU9Jyc7aWYoIWYpcmV0dXJuO3RyeXsKaWYoZi5zaXplPjQwOTYpdGhyb3cgRXJyb3IoKQpjb25zdCBtPUpTT04ucGFyc2UoYXdhaXQgZi50ZXh0KCkpCmlmKG0uZm9ybWF0IT09J2FnZW50YnJpZGdlLWlkLW1hcC92MSd8fCFBcnJheS5pc0FycmF5KG0uY2hhbmdlcyl8fG0uY2hhbmdlcy5sZW5ndGghPT0xfHxtLmNoYW5nZXNbMF0uZnJvbSE9PSdob2xkJ3x8bS5jaGFuZ2VzWzBdLnRvIT09J3Jlc2VydmUtdGl0bGUnKXRocm93IEVycm9yKCkKaWYoY29uZmlybSgnUmVwbGFjZSAjaG9sZCB3aXRoICNyZXNlcnZlLXRpdGxlIGluIHRoZSBsaWJyYXJ5PycpKXNldFRhcmdldCgncmVzZXJ2ZS10aXRsZScpCn1jYXRjaHtnZXQoJ3JlY2VpcHQnKS50ZXh0Q29udGVudD0nSW52YWxpZCBsaWJyYXJ5IG1hcHBpbmcuIE5vIGNoYW5nZS4nfX0KPC9zY3JpcHQ+PC9odG1sPgo=">Download sample library</a><button id=theme type=button>Light mode</button></header>
+<nav aria-label="Workspace"><a href="#studio">Inspector</a><a href="#lab">Repair tests</a></nav><a download="NorthHall.html" href="data:text/html;base64,PCFkb2N0eXBlIGh0bWw+PGh0bWwgbGFuZz1lbj48bWV0YSBjaGFyc2V0PXV0Zi04PjxtZXRhIG5hbWU9dmlld3BvcnQgY29udGVudD0id2lkdGg9ZGV2aWNlLXdpZHRoLGluaXRpYWwtc2NhbGU9MSI+PHRpdGxlPk5vcnRoIEhhbGwgwrcgTGlicmFyeTwvdGl0bGU+CjxzdHlsZT5ib2R5e21heC13aWR0aDo3NjBweDtwYWRkaW5nOjV2dzttYXJnaW46YXV0bztiYWNrZ3JvdW5kOiNmNGYyZTk7Y29sb3I6IzE0M2UzNDtmb250OjE3cHgvMS42IHN5c3RlbS11aX1oMXtmb250OmNsYW1wKDQwcHgsN3Z3LDcycHgpIEdlb3JnaWE7bWFyZ2luOjM2cHggMCAxMHB4fXNlY3Rpb24sZm9ybXtwYWRkaW5nOjI0cHg7YmFja2dyb3VuZDp3aGl0ZTttYXJnaW46MjBweCAwO2JvcmRlci1yYWRpdXM6MTZweH1idXR0b24saW5wdXQsc2VsZWN0e3BhZGRpbmc6MTJweDtmb250OmluaGVyaXQ7bWF4LXdpZHRoOjEwMCU7Ym94LXNpemluZzpib3JkZXItYm94O2JvcmRlcjoxcHggc29saWQgI2FiYzFiYjtib3JkZXItcmFkaXVzOjlweDttYXJnaW46NXB4IDB9YnV0dG9ue2JhY2tncm91bmQ6IzE2NDgzYztjb2xvcjp3aGl0ZTtjdXJzb3I6cG9pbnRlcn1vdXRwdXR7ZGlzcGxheTpibG9jaztmb250LXdlaWdodDpib2xkfWF7Y29sb3I6aW5oZXJpdH1zbWFsbHtkaXNwbGF5OmJsb2NrfQo6cm9vdFtkYXRhLXRoZW1lPSJkYXJrIl17Y29sb3Itc2NoZW1lOmRhcms7YmFja2dyb3VuZDojMGYxODE3fQo6cm9vdFtkYXRhLXRoZW1lPSJkYXJrIl0gYm9keXtiYWNrZ3JvdW5kOiMwZjE4MTc7Y29sb3I6I2UwZWZlOX0KOnJvb3RbZGF0YS10aGVtZT0iZGFyayJdIHNlY3Rpb24sOnJvb3RbZGF0YS10aGVtZT0iZGFyayJdIGZvcm17YmFja2dyb3VuZDojMWEyOTI2O2JvcmRlcjoxcHggc29saWQgIzM1NGM0NX0KOnJvb3RbZGF0YS10aGVtZT0iZGFyayJdIGJ1dHRvbntiYWNrZ3JvdW5kOiMyMTU5NGI7Ym9yZGVyLWNvbG9yOiM0NDdiNmR9Cjpyb290W2RhdGEtdGhlbWU9ImRhcmsiXSBpbnB1dCw6cm9vdFtkYXRhLXRoZW1lPSJkYXJrIl0gc2VsZWN0e2JhY2tncm91bmQ6IzE0MjMxZjtjb2xvcjojZTBlZmU5O2JvcmRlci1jb2xvcjojNTQ3MzZhfQo6cm9vdFtkYXRhLXRoZW1lPSJkYXJrIl0gaW5wdXQ6OmZpbGUtc2VsZWN0b3ItYnV0dG9ue2NvbG9yOiNlMGVmZTk7YmFja2dyb3VuZDojMjk0YzQyO2JvcmRlcjoxcHggc29saWQgIzU0NzM2YTtib3JkZXItcmFkaXVzOjVweDtwYWRkaW5nOjRweCA4cHh9Ci50aGVtZS1iYXJ7ZGlzcGxheTpmbGV4O2p1c3RpZnktY29udGVudDpzcGFjZS1iZXR3ZWVuO2FsaWduLWl0ZW1zOmNlbnRlcjtmbGV4LXdyYXA6d3JhcDtnYXA6MTJweH0KI2xpYnJhcnktdGhlbWV7Zm9udC1zaXplOjE0cHg7cGFkZGluZzo4cHggMTNweH0KOmZvY3VzLXZpc2libGV7b3V0bGluZTozcHggc29saWQgIzYzYTg5YjtvdXRsaW5lLW9mZnNldDozcHh9Cgpib2R5e3BhZGRpbmc6Y2xhbXAoMTZweCw1dncsNjRweCk7b3ZlcmZsb3ctd3JhcDphbnl3aGVyZX0Kc2VjdGlvbixmb3Jte2JveC1zaGFkb3c6MCAxMnB4IDM4cHggIzA3MWYxOTEyO2JvcmRlcjoxcHggc29saWQgIzE0M2UzNDI1O3BhZGRpbmc6Y2xhbXAoMTZweCw0dncsMzBweCl9Ci50aGVtZS1iYXJ7Ym9yZGVyLWJvdHRvbToxcHggc29saWQgIzczOTI4NTY1O3BhZGRpbmctYm90dG9tOjE0cHh9Ci5leWVicm93e2Rpc3BsYXk6YmxvY2s7bGV0dGVyLXNwYWNpbmc6LjE1ZW07Zm9udDpib2xkIDEycHggc3lzdGVtLXVpO3RleHQtdHJhbnNmb3JtOnVwcGVyY2FzZTttYXJnaW4tYm90dG9tOjEwcHh9CiNyZWNlaXB0Om5vdCg6ZW1wdHkpLCNzdGF0dXM6bm90KDplbXB0eSl7Ym9yZGVyLWxlZnQ6M3B4IHNvbGlkICM1MGFmOTE7cGFkZGluZzoxMHB4IDE0cHg7YmFja2dyb3VuZDojNzliNzllMTh9CmJ1dHRvbjpob3ZlcntmaWx0ZXI6YnJpZ2h0bmVzcygxLjE1KX0KQG1lZGlhKG1heC13aWR0aDo1NDBweCl7YnV0dG9uOm5vdCgjbGlicmFyeS10aGVtZSksc2VsZWN0LGlucHV0e3dpZHRoOjEwMCV9aDF7Zm9udC1zaXplOjM4cHh9fQo8L3N0eWxlPgo8ZGl2IGNsYXNzPSJ0aGVtZS1iYXIiPjxhIGhyZWY9Ii4vIj7ihpAgQWdlbnRCcmlkZ2U8L2E+PGJ1dHRvbiBpZD0ibGlicmFyeS10aGVtZSIgdHlwZT0iYnV0dG9uIj5MaWdodCBtb2RlPC9idXR0b24+PC9kaXY+PGgxPk5vcnRoIEhhbGwgTGlicmFyeTwvaDE+U2FtcGxlIHdlYnNpdGUgwrcgTG9jYWwgcmVzZXJ2YXRpb25zIG9ubHkKPHNwYW4gY2xhc3M9ImV5ZWJyb3ciIHN0eWxlPSJtYXJnaW4tdG9wOjI4cHgiPjAxIMK3IENob29zZSBhIGJvb2s8L3NwYW4+PGZvcm0gYWN0aW9uPSIvcmVzZXJ2ZSIgbWV0aG9kPSJwb3N0IiBpZD0iZGVzayI+CjxsYWJlbD5Cb29rIDxzZWxlY3QgcmVxdWlyZWQgbmFtZT0iYm9va0lkIj48b3B0aW9uIHZhbHVlPSJiazEiPlRoZSBEYXRhIEF0bGFzPC9vcHRpb24+PG9wdGlvbiB2YWx1ZT0iYmsyIj5QcmFjdGljYWwgUm9ib3RpY3M8L29wdGlvbj48b3B0aW9uIHZhbHVlPSJiazMiPkxlYXJuaW5nIFJ1c3Q8L29wdGlvbj48L3NlbGVjdD48L2xhYmVsPgo8YnV0dG9uIGlkPSJyZXNlcnZlLXRpdGxlIiBkYXRhLXRhc2s9InJlc2VydmUiIGRhdGEtZWZmZWN0PSJ3cml0ZSI+UmVzZXJ2ZSB0aXRsZTwvYnV0dG9uPgo8b3V0cHV0IGlkPSJyZWNlaXB0IiByb2xlPSJzdGF0dXMiPjwvb3V0cHV0PjwvZm9ybT4KPHNlY3Rpb24+PHNwYW4gY2xhc3M9ImV5ZWJyb3ciPjAyIMK3IEludGVncmF0aW9uIHRlc3Q8L3NwYW4+PHN0cm9uZz5DYW4gdGhlIG9sZCBhZ2VudCBzdGlsbCByZXNlcnZlIGEgYm9vaz88L3N0cm9uZz48b2w+PGxpPlNlbGVjdCBUcnkgaW50ZWdyYXRpb24uIFRoZSBvbGQgYWN0aW9uIGV4cGVjdHMgPGNvZGU+I2hvbGQ8L2NvZGU+LjwvbGk+PGxpPlVzZSB0aGUgUmVuYW1lZCBjb250cm9sIGV4YW1wbGUgaW4gQWdlbnRCcmlkZ2UuIEFwcHJvdmUgdGhlIHJlcGFpciBhbmQgZXhwb3J0IHRoZSBtYXAuPC9saT48bGk+SW1wb3J0IHRoZSBtYXAgYmVsb3cuIFNlbGVjdCBUcnkgaW50ZWdyYXRpb24gYWdhaW4uPC9saT48L29sPgo8bGFiZWw+QXBwcm92ZWQgSlNPTiBtYXAgPGlucHV0IHR5cGU9ZmlsZSBpZD0ibWFwIiBhY2NlcHQ9Ii5qc29uIj48L2xhYmVsPgo8cCBpZD0ic3RhdHVzIj48L3A+PGJ1dHRvbiBpZD0iYXR0ZW1wdCI+VHJ5IGludGVncmF0aW9uPC9idXR0b24+IDxidXR0b24gaWQ9InJvbGxiYWNrIj5SZXN0b3JlIG9yaWdpbmFsIElEPC9idXR0b24+CjxzbWFsbD5SZWxvYWQgdG8gY2xlYXIgcmVzZXJ2YXRpb25zLiBUaGlzIGJyb3dzZXIgcmV0YWlucyB0aGUgYXBwcm92ZWQgbWFwIGlmIGxvY2FsIHN0b3JhZ2UgcGVybWl0cyBpdC48L3NtYWxsPjwvc2VjdGlvbj4KPHNjcmlwdD4KY29uc3QgZ2V0PWlkPT5kb2N1bWVudC5nZXRFbGVtZW50QnlJZChpZCksa2V5PSdub3J0aC1oYWxsLW1hcC0xJyxyZWNvcmRzPW5ldyBTZXQoKQpjb25zdCB0aGVtZUtleT0nbm9ydGgtaGFsbC50aGVtZScKbGV0IGxpZ2h0PWZhbHNlCnRyeXtsaWdodD0obG9jYWxTdG9yYWdlLmdldEl0ZW0odGhlbWVLZXkpfHxsb2NhbFN0b3JhZ2UuZ2V0SXRlbSgnYWdlbnRicmlkZ2UudGhlbWUnKSk9PT0nbGlnaHQnfWNhdGNoe30KZnVuY3Rpb24gYXBwbHlUaGVtZSgpewogZG9jdW1lbnQuZG9jdW1lbnRFbGVtZW50LmRhdGFzZXQudGhlbWU9bGlnaHQ/J2xpZ2h0JzonZGFyaycKIGdldCgnbGlicmFyeS10aGVtZScpLnRleHRDb250ZW50PWxpZ2h0PydEYXJrIG1vZGUnOidMaWdodCBtb2RlJwp9CmFwcGx5VGhlbWUoKQpnZXQoJ2xpYnJhcnktdGhlbWUnKS5vbmNsaWNrPSgpPT57CiBsaWdodD0hbGlnaHQ7YXBwbHlUaGVtZSgpCiB0cnl7bG9jYWxTdG9yYWdlLnNldEl0ZW0odGhlbWVLZXksbGlnaHQ/J2xpZ2h0JzonZGFyaycpfWNhdGNoe30KfQpsZXQgdGFyZ2V0PSdob2xkJwpmdW5jdGlvbiBzZXRUYXJnZXQoaWQpe3RhcmdldD1pZDtnZXQoJ3N0YXR1cycpLnRleHRDb250ZW50PSdJbnRlZ3JhdGlvbiB0YXJnZXQ6ICMnK2lkO2dldCgncmVjZWlwdCcpLnRleHRDb250ZW50PScnO3RyeXtsb2NhbFN0b3JhZ2Uuc2V0SXRlbShrZXksaWQpfWNhdGNoe319CnRyeXtpZihsb2NhbFN0b3JhZ2UuZ2V0SXRlbShrZXkpPT09J3Jlc2VydmUtdGl0bGUnKXRhcmdldD0ncmVzZXJ2ZS10aXRsZSd9Y2F0Y2h7fQpzZXRUYXJnZXQodGFyZ2V0KQpnZXQoJ2Rlc2snKS5vbnN1Ym1pdD1lPT57ZS5wcmV2ZW50RGVmYXVsdCgpO2NvbnN0IGI9ZS50YXJnZXQuZWxlbWVudHMuYm9va0lkLGJvb2s9Yi5zZWxlY3RlZE9wdGlvbnNbMF0udGV4dAppZihyZWNvcmRzLmhhcyhiLnZhbHVlKSl7Z2V0KCdyZWNlaXB0JykudGV4dENvbnRlbnQ9J0FscmVhZHkgcmVzZXJ2ZWQ6ICcrYm9vaztyZXR1cm59CmlmKCFjb25maXJtKCdSZXNlcnZlICcrYm9vaysnIGluIHRoaXMgZGVtbz8nKSl7Z2V0KCdyZWNlaXB0JykudGV4dENvbnRlbnQ9J0NhbmNlbGxlZCc7cmV0dXJufQpyZWNvcmRzLmFkZChiLnZhbHVlKTtnZXQoJ3JlY2VpcHQnKS50ZXh0Q29udGVudD0nUmVzZXJ2ZWQ6ICcrYm9vaysnIMK3ICcrYi52YWx1ZX0KZ2V0KCdhdHRlbXB0Jykub25jbGljaz0oKT0+e2NvbnN0IG49Z2V0KHRhcmdldCk7aWYoIW58fG4uZGF0YXNldC50YXNrIT09J3Jlc2VydmUnfHxuLmRhdGFzZXQuZWZmZWN0IT09J3dyaXRlJ3x8bi5mb3JtIT09Z2V0KCdkZXNrJykpe2dldCgncmVjZWlwdCcpLnRleHRDb250ZW50PSdBY3Rpb24gdW5hdmFpbGFibGU6ICMnK3RhcmdldDtyZXR1cm59bi5jbGljaygpfQpnZXQoJ3JvbGxiYWNrJykub25jbGljaz0oKT0+c2V0VGFyZ2V0KCdob2xkJykKZ2V0KCdtYXAnKS5vbmNoYW5nZT1hc3luYyBlPT57Y29uc3QgZj1lLnRhcmdldC5maWxlc1swXTtlLnRhcmdldC52YWx1ZT0nJztpZighZilyZXR1cm47dHJ5ewppZihmLnNpemU+NDA5Nil0aHJvdyBFcnJvcigpCmNvbnN0IG09SlNPTi5wYXJzZShhd2FpdCBmLnRleHQoKSkKaWYobS5mb3JtYXQhPT0nYWdlbnRicmlkZ2UtaWQtbWFwL3YxJ3x8IUFycmF5LmlzQXJyYXkobS5jaGFuZ2VzKXx8bS5jaGFuZ2VzLmxlbmd0aCE9PTF8fG0uY2hhbmdlc1swXS5mcm9tIT09J2hvbGQnfHxtLmNoYW5nZXNbMF0udG8hPT0ncmVzZXJ2ZS10aXRsZScpdGhyb3cgRXJyb3IoKQppZihjb25maXJtKCdSZXBsYWNlICNob2xkIHdpdGggI3Jlc2VydmUtdGl0bGUgaW4gdGhlIGxpYnJhcnk/Jykpc2V0VGFyZ2V0KCdyZXNlcnZlLXRpdGxlJykKfWNhdGNoe2dldCgncmVjZWlwdCcpLnRleHRDb250ZW50PSdJbnZhbGlkIGxpYnJhcnkgbWFwcGluZy4gTm8gY2hhbmdlLid9fQo8L3NjcmlwdD48L2h0bWw+Cg==">Download sample library</a><button id=theme type=button>Light mode</button></header>
 <div class="workspace offline"><div class="desk"><div class="intro"><small id=mode>01　/　INSPECTOR</small><h1 id=headline>What changed?</h1><p id=subtitle>Compare two versions of a website. Check each change before you approve it.</p></div>
 <section id="studio" aria-label="Website inspector"></section>
 <section id="lab"><nav><h2>North Hall Library</h2><button id=download>Export test report ↓</button></nav><p>Choose a website change. Check the proposed repair before you try a reservation.</p>
@@ -402,16 +417,34 @@ function compareRows(oldList,newList,score){
  const key=JSON.stringify(control)
  available.set(key,(available.get(key)||0)+1)
  }
+ // A compatible replacement must preserve both kind and route.
+ const large=Math.max(oldList.length,newList.length)>80
+ const byId=new Map(),groups=new Map()
+ const groupKey=c=>JSON.stringify([c.kind,c.route])
+ if(large)for(const c of newList){
+  if(c.id)byId.set(c.id,c)
+  const key=groupKey(c)
+  if(!groups.has(key))groups.set(key,[])
+  groups.get(key).push(c)
+ }
  const rows=oldList.map(a=>{
  const key=JSON.stringify(a)
- if(available.get(key)&&!a.task&&!a.effect){
+ if(!a.truncated&&available.get(key)&&!a.task&&!a.effect){
    available.set(key,available.get(key)-1)
    return {from:a.id,inactive:a.disabled,label:a.label,original:infer(a.label),status:'unchanged',to:null,options:[{id:a.id,label:a.label,score:100,faults:[],sameMarkup:true,meaning:infer(a.label)}]}
  }
  const original=infer(a.label)
- const opts=newList.map(b=>{
+ let pool=newList
+ if(large){
+  // Always inspect a surviving ID, including a changed destination.
+  const exact=byId.get(a.id)
+  pool=exact?[exact]:(groups.get(groupKey(a))||[])
+  if(pool.length>32)return {from:a.id,label:a.label,task:a.task,effect:a.effect,original,status:'review',to:null,options:[],limited:true}
+ }
+ const opts=pool.map(b=>{
  const faults=[],meaning=infer(b.label)
  const plain=!a.task&&!b.task&&!a.effect&&!b.effect
+ if(a.truncated||b.truncated)faults.push('Long label requires manual review')
  if(!b.id||after.get(b.id)!==1)faults.push('No unique target ID')
  if(!a.id||before.get(a.id)!==1)faults.push('No unique source ID')
  if(a.disabled||b.disabled)faults.push('Inactive or ambiguous control')
@@ -434,7 +467,9 @@ function compareRows(oldList,newList,score){
  if(!exact&&!valid.length&&hints.length)status=hints.length===1?'suggestion':'ambiguous'
  return {from:a.id,label:a.label,task:a.task,effect:a.effect,original,status,to:status==='proposed'?valid[0].id:null,options:opts}
  })
- for(const r of rows)if(r.to&&rows.some(q=>q!==r&&(q.to===r.to||q.from===r.to)))r.status='ambiguous'
+ const claims=new Map()
+ for(const r of rows)if(r.to)claims.set(r.to,(claims.get(r.to)||0)+1)
+ for(const r of rows)if(r.to&&(claims.get(r.to)>1||before.has(r.to)))r.status='ambiguous'
  for(const r of rows)if(r.status==='ambiguous')r.to=null
  return rows
 }
@@ -449,6 +484,7 @@ function summarize(rows,patch){
  for(const r of rows){
  data[r.status]=(data[r.status]||0)+1
  const candidate=r.options[0]
+ if(r.limited){data.limited=(data.limited||0)+1;continue}
  if(!candidate){data.reasons.removed=(data.reasons.removed||0)+1;continue}
  if(r.status!=='unchanged')for(const reason of candidate.faults)data.reasons[reason]=(data.reasons[reason]||0)+1
  if(data.suggestions.length<8&&['suggestion','proposed','review','blocked','ambiguous'].includes(r.status)){
@@ -465,14 +501,14 @@ function summarize(rows,patch){
  return data
 }
 function snapshot(html){
- if(!html||new TextEncoder().encode(html).length>500000)throw Error('Use a nonempty HTML file under 500 KB.')
+ if(!html||new TextEncoder().encode(html).length>5000000)throw Error('Use a nonempty HTML file up to 5 MB.')
  const t=document.createElement('template')
  t.innerHTML=html
  const root=t.content
  const all=[...root.querySelectorAll('[id]')],ids=new Set(),dupes=new Set()
  for(const n of all){if(ids.has(n.id))dupes.add(n.id);ids.add(n.id)}
  const controls=[...root.querySelectorAll('button,input[type=submit],input[type=button],input[type=image],a[href],[role=button]')]
- if(controls.length>80)throw Error('Select a smaller HTML section with at most 80 controls.')
+ if(controls.length>1500)throw Error('Select a smaller HTML section with at most 1500 controls.')
  const baseUrl=root.querySelector('base[href]')?.getAttribute('href')
  const forms=new Map()
  return controls.map(n=>{
@@ -481,8 +517,8 @@ function snapshot(html){
  const fields=[...form.querySelectorAll('input,select,textarea')].filter(x=>!['button','submit','reset'].includes(x.type)).map(x=>[x.name,x.type,x.required,x.disabled,x.multiple,x.getAttribute('min'),x.getAttribute('max'),x.getAttribute('pattern')]).sort()
  forms.set(form,JSON.stringify(fields))
  }
- const label=(n.getAttribute('aria-label')||n.textContent||n.getAttribute('value')||n.id||'Unnamed control').trim().replace(/\s+/g,' ').slice(0,100)
- return {id:n.id,label,task:n.dataset.task||'',effect:n.dataset.effect||'',kind:JSON.stringify([n.localName,n.type,n.name,n.getAttribute('role'),n.getAttribute('value')]),disabled:!!(n.matches(':disabled,[aria-disabled=true]')||n.closest('[hidden],[inert],[aria-hidden=true]')||dupes.has(n.id)||n.hasAttribute('form')),fields:forms.get(form)||'[]',route:JSON.stringify([baseUrl,n.getAttribute('href'),form?.getAttribute('action'),form?.getAttribute('method'),n.getAttribute('formaction'),n.getAttribute('formmethod'),form?.getAttribute('enctype'),n.getAttribute('formtarget'),n.hasAttribute('formnovalidate')])}
+ const label=(n.getAttribute('aria-label')||n.textContent||n.getAttribute('value')||n.id||'Unnamed control').trim().replace(/\s+/g,' ')
+ return {id:n.id,label:label.slice(0,100),truncated:label.length>100,task:n.dataset.task||'',effect:n.dataset.effect||'',kind:JSON.stringify([n.localName,n.type,n.name,n.getAttribute('role'),n.getAttribute('value')]),disabled:!!(n.matches(':disabled,[aria-disabled=true]')||n.closest('[hidden],[inert],[aria-hidden=true]')||dupes.has(n.id)||n.hasAttribute('form')),fields:forms.get(form)||'[]',route:JSON.stringify([baseUrl,n.getAttribute('href'),form?.getAttribute('action'),form?.getAttribute('method'),n.getAttribute('formaction'),n.getAttribute('formmethod'),form?.getAttribute('enctype'),n.getAttribute('formtarget'),n.hasAttribute('formnovalidate'),form?.getAttribute('target'),form?.hasAttribute('novalidate'),n.getAttribute('formenctype')])}
  })
 }
 
@@ -513,7 +549,8 @@ function studio(score){
  <section id="sources" hidden>
  <div class="pair"><label>Original HTML<input id="oldFile" type="file" accept=".htm,.html"><textarea id="oldHtml" aria-label="Original source" spellcheck="false"></textarea></label>
  <label>Updated HTML<input id="newFile" type="file" accept=".htm,.html"><textarea id="newHtml" aria-label="Updated source" spellcheck="false"></textarea></label></div>
- <nav><small>Up to 500 KB per file · Scripts stay inactive</small><button class="primary" id="analyze">Compare versions</button></nav></section>
+ <nav><small>Up to 5 MB · 1,500 controls per file · Scripts stay inactive</small><button class="primary" id="analyze">Compare versions</button></nav></section>
+ <details class="tour"><summary>Try the demo in three steps</summary><ol><li>Choose Renamed control. Compare the old and new IDs.</li><li>Review the repair and export the map. Import it in the sample library.</li><li>Choose Hotel · payment change. Check why AgentBridge blocks the payment.</li></ol></details>
  <p role="status" id="summary"></p><div id="changes"></div>
  <nav class="tools"><button id="auditFile">Save audit</button><div><button id="undo">Undo approval</button> <button class="primary" id="patch">Export mapping ↓</button></div></nav>
  <details><summary>Repair history · <span id="eventCount">0</span></summary>
@@ -526,12 +563,13 @@ function studio(score){
   el('eventCount').textContent=String(events.length)
   el('timeline').replaceChildren(...events.map(e=>make('li','',e.time.slice(11,19)+' UTC · '+e.scenario+' · '+e.message)))
  }
+ let page=0
  let rows=[],patch=[],generation=0
  // Only links in or near the viewport need to animate.
  const visible=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{
   for(const entry of entries)entry.target.toggleAttribute('data-wire-paused',!entry.isIntersecting)
  },{rootMargin:'120px'}):null
- function clear(){if(patch.length)logEvent("Source change cleared "+patch.length+" approvals");visible?.disconnect();panel.audit=null;rows=[];patch=[];el('changes').replaceChildren();el('summary').textContent='Compare both versions to inspect the changes.';el('undo').disabled=el('patch').disabled=el('auditFile').disabled=true}
+ function clear(){page=0;if(patch.length)logEvent("Source change cleared "+patch.length+" approvals");visible?.disconnect();panel.audit=null;rows=[];patch=[];el('changes').replaceChildren();el('summary').textContent='Compare both versions to inspect the changes.';el('undo').disabled=el('patch').disabled=el('auditFile').disabled=true}
  function make(tag,cls,value){const n=document.createElement(tag);n.className=cls;n.textContent=value;return n}
  function side(name,id,label,cls){
  const n=make('div',cls,'');n.append(make('small','',name),make('strong','',id?'#'+id:'No ID'),make('span','',label));return n}
@@ -541,10 +579,22 @@ function studio(score){
  el('undo').disabled=el('patch').disabled=!patch.length;el('auditFile').disabled=!rows.length
  const list=el('changes');visible?.disconnect();list.replaceChildren()
  const same=make('details','unchangedGroup','')
- const count=(audit.unchanged||0)+(audit.stable||0)
+ const ordered=rows.map((r,i)=>({r,i,same:['stable','unchanged'].includes(r.status)})).sort((a,b)=>Number(a.same)-Number(b.same))
+ const batch=ordered.slice(page*12,page*12+12)
+ const count=batch.filter(entry=>entry.same).length
+ if(rows.length>12){
+  const nav=make('nav','pages','')
+  const prev=make('button','','Previous'),nextPage=make('button','','Next')
+  prev.disabled=page===0
+  nextPage.disabled=(page+1)*12>=rows.length
+  prev.onclick=()=>{page--;render()}
+  nextPage.onclick=()=>{page++;render()}
+  nav.append(prev,make('span','', 'Page '+(page+1)+' of '+Math.ceil(rows.length/12)+' · Changes first'),nextPage)
+  list.append(nav)
+ }
  same.append(make('summary','',count+' unchanged · View controls'))
  const labels={stable:'Same contract',unchanged:'Same markup',review:'Check the control',proposed:'Review a repair',blocked:'Repair blocked',suggestion:'Possible match',ambiguous:'Multiple matches'}
- rows.forEach((r,i)=>{
+ batch.forEach(({r,i})=>{
  const applied=patch.some(p=>p.from===r.from)
  const item=make('article','inspection '+(applied?'accepted':r.status),'')
  const line=make('nav','decision',''),b=r.options[0]
@@ -554,7 +604,7 @@ function studio(score){
  link.setAttribute('aria-hidden','true')
  const glyph=applied?'M5 12l5 5 9-10':r.status==='blocked'?'M6 6l12 12M6 18L18 6':'M3 12H21M14 5L21 12L14 19'
  link.innerHTML='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="'+glyph+'"/></svg>'
- trace.append(side('Original',r.from,r.label,'left'),link,side('Updated',b?.id,b?.label||'No replacement','right'))
+ trace.append(side('Original',r.from,r.label,'left'),link,side('Updated',b?.id,r.limited?'Narrow the comparison':b?.label||'No replacement','right'))
  const wire=make('div','wire','')
  wire.setAttribute('aria-hidden','true')
  const paths=Array.from({length:19},(_,j)=>{
@@ -573,7 +623,8 @@ function studio(score){
  else if(r.status==='suggestion')note.textContent='Both labels suggest “'+r.original+'”. Check the action. Both controls need unique IDs, a task and a permission before export.'
  else if(r.status==='unchanged')note.textContent=r.inactive?'Same markup. The control is inactive or ambiguous.':'The inspected attributes match. Neither version declares a task or permission.'
  else if(r.status==='stable')note.textContent='The ID and declared contract match. No repair required.'
- else if(!b)note.textContent='The updated file has no controls.'
+ else if(r.limited)note.textContent='More than 32 controls share the same type and destination. Compare a smaller section. No export.'
+ else if(!b)note.textContent='No matching control type and destination.'
  else if(b.faults.length)note.textContent=b.faults.join(' · ')
  else note.textContent='Same task and permission. The form fields and destination match.'
  const footer=make('nav','evidence','')
@@ -607,7 +658,7 @@ function studio(score){
  const box=el(side+'Html'),file=el(side+'File')
  box.oninput=()=>{file.value='';el('example').value='custom';clear()}
  file.onchange=async()=>{const f=file.files[0],token=generation;clear();box.value='';el('example').value='custom';if(!f)return
- if(f.size>500000){el('summary').textContent='File exceeds 500 KB.';return}
+ if(f.size>5000000){el('summary').textContent='File exceeds 5 MB.';return}
  try{const html=await f.text();if(token===generation&&file.files[0]===f){box.value=html;clear()}}catch{el('summary').textContent='Cannot read file.'}}}
  function save(name,object){const a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(new Blob([JSON.stringify(object,null,2)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
  el('analyze').onclick=run;el('undo').onclick=()=>{const last=patch.pop();if(last)logEvent('Undid #'+last.from+' → #'+last.to);render()}

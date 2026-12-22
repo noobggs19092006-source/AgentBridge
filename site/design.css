@@ -317,3 +317,18 @@ button,input,select,textarea,.picker select,.evidence span,header a[aria-current
 }
 #notice:not(:empty){margin-top:14px;padding:12px 16px;border-radius:12px}
 #agent-app .ns-msg.bot p{color:var(--ink);font-size:inherit}
+.tour,.pages,#timeline{background:var(--glass);border:1px solid var(--edge);border-radius:14px}
+.tour{padding:12px 16px;margin:12px 0}
+.tour li{margin:6px 0}
+.pages{padding:10px;margin-bottom:12px}
+#timeline{list-style:none;padding:4px 14px;max-height:320px}
+#timeline li{padding:12px 0;line-height:1.6}
+#timeline li:first-child{color:var(--mint)}
+#timeline li:last-child{border:0}
+#studio .inspection{overflow-wrap:anywhere}
+@media(max-width:560px){
+ .pages span{order:-1;width:100%;text-align:center}
+ #studio .tools>div{display:flex;flex-wrap:wrap;gap:8px}
+ #studio textarea,#studio input{min-width:0;width:100%}
+ .pair>*{min-width:0}
+}

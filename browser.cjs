@@ -44,7 +44,7 @@ async function check(){
      const path=document.querySelector('.wire path')
      return path?.getAnimations().some(a=>a.playState==='running'&&a.currentTime>80&&a.effect.getTiming().iterations===Infinity)
    },null,{timeout:3000})
-   if(label.startsWith('Hotel'))assert.equal(await p.locator('#changes button').count(),0)
+   if(label.startsWith('Hotel'))assert.equal(await p.locator('#changes article button').count(),0)
  }
  await p.selectOption('#example',{label:'Renamed control'})
  const glassSupported=await p.evaluate(()=>CSS.supports('appearance','base-select')&&CSS.supports('selector(::picker(select))'))
@@ -68,9 +68,9 @@ async function check(){
  await p.waitForSelector('#studio:visible')
  assert.equal(await p.isVisible('#lab'),false)
  for(const v of ['Similar but opposite','Input change','Two candidates','Permission change','Removed control']){
- await p.selectOption('#example',{label:v});assert.equal(await p.locator('#changes button').count(),0)}
+ await p.selectOption('#example',{label:v});assert.equal(await p.locator('#changes article button').count(),0)}
  await p.selectOption('#example',{label:'Plain HTML'})
- assert.equal(await p.locator('#changes button').count(),0)
+ assert.equal(await p.locator('#changes article button').count(),0)
  assert.match(await p.textContent('#changes'),/Possible match/)
  for(const width of [360,768,1440]){
    await p.setViewportSize({width,height:900})
@@ -82,12 +82,22 @@ async function check(){
  await p.click('#analyze')
  assert.equal(await p.evaluate(()=>window.badImport),undefined)
  assert.match(await p.textContent('#changes'),/Possible match/)
+ const large=Array.from({length:1500},(_,i)=>'<a href="/item/'+i+'">Item '+i+'</a>').join('')
+ await p.fill('#oldHtml',large)
+ await p.fill('#newHtml',large.replace('/item/1499','/different'))
+ await p.click('#analyze')
+ assert.match(await p.textContent('#summary'),/1500 original controls/)
+ assert.equal(await p.locator('#changes article').count(),12)
+ assert.match(await p.locator('#changes article').first().textContent(),/Item 1499/)
+ await p.locator('.pages button').last().click()
+ assert.match(await p.textContent('.pages'),/Page 2 of 125/)
+ assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1))
  const ref=path.join(process.env.HOME,'Projects/AgentBridge/reference/agentic-web/examples')
  for(const name of ['guesthouse_agentified','marrow_point_pizza_agentified','harbor_tours_agentified']){
  const f=path.join(ref,name,'index.html')
  if(fs.existsSync(f)){for(const id of ['#oldFile','#newFile'])await p.setInputFiles(id,f)
  await p.waitForFunction(()=>document.querySelector('#oldHtml').value.includes('<html')&&document.querySelector('#newHtml').value.includes('<html'))
- await p.click('#analyze');assert(await p.locator('#changes article').count()>0);assert.equal(await p.locator('#changes button').count(),0);console.log(name,await p.textContent('#summary'))}}
+ await p.click('#analyze');assert(await p.locator('#changes article').count()>0);assert.equal(await p.locator('#changes article button').count(),0);console.log(name,await p.textContent('#summary'))}}
  await p.selectOption('#example',{label:'Renamed control'})
  await p.click('#changes button');await p.click('#undo');await p.click('#changes button')
  const [dl]=await Promise.all([p.waitForEvent('download'),p.click('#patch')])

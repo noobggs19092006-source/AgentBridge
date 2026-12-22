@@ -22,16 +22,34 @@ export function compare(oldList,newList,score){
  const key=JSON.stringify(control)
  available.set(key,(available.get(key)||0)+1)
  }
+ // A compatible replacement must preserve both kind and route.
+ const large=Math.max(oldList.length,newList.length)>80
+ const byId=new Map(),groups=new Map()
+ const groupKey=c=>JSON.stringify([c.kind,c.route])
+ if(large)for(const c of newList){
+  if(c.id)byId.set(c.id,c)
+  const key=groupKey(c)
+  if(!groups.has(key))groups.set(key,[])
+  groups.get(key).push(c)
+ }
  const rows=oldList.map(a=>{
  const key=JSON.stringify(a)
- if(available.get(key)&&!a.task&&!a.effect){
+ if(!a.truncated&&available.get(key)&&!a.task&&!a.effect){
    available.set(key,available.get(key)-1)
    return {from:a.id,inactive:a.disabled,label:a.label,original:infer(a.label),status:'unchanged',to:null,options:[{id:a.id,label:a.label,score:100,faults:[],sameMarkup:true,meaning:infer(a.label)}]}
  }
  const original=infer(a.label)
- const opts=newList.map(b=>{
+ let pool=newList
+ if(large){
+  // Always inspect a surviving ID, including a changed destination.
+  const exact=byId.get(a.id)
+  pool=exact?[exact]:(groups.get(groupKey(a))||[])
+  if(pool.length>32)return {from:a.id,label:a.label,task:a.task,effect:a.effect,original,status:'review',to:null,options:[],limited:true}
+ }
+ const opts=pool.map(b=>{
  const faults=[],meaning=infer(b.label)
  const plain=!a.task&&!b.task&&!a.effect&&!b.effect
+ if(a.truncated||b.truncated)faults.push('Long label requires manual review')
  if(!b.id||after.get(b.id)!==1)faults.push('No unique target ID')
  if(!a.id||before.get(a.id)!==1)faults.push('No unique source ID')
  if(a.disabled||b.disabled)faults.push('Inactive or ambiguous control')
@@ -54,7 +72,9 @@ export function compare(oldList,newList,score){
  if(!exact&&!valid.length&&hints.length)status=hints.length===1?'suggestion':'ambiguous'
  return {from:a.id,label:a.label,task:a.task,effect:a.effect,original,status,to:status==='proposed'?valid[0].id:null,options:opts}
  })
- for(const r of rows)if(r.to&&rows.some(q=>q!==r&&(q.to===r.to||q.from===r.to)))r.status='ambiguous'
+ const claims=new Map()
+ for(const r of rows)if(r.to)claims.set(r.to,(claims.get(r.to)||0)+1)
+ for(const r of rows)if(r.to&&(claims.get(r.to)>1||before.has(r.to)))r.status='ambiguous'
  for(const r of rows)if(r.status==='ambiguous')r.to=null
  return rows
 }
@@ -69,6 +89,7 @@ export function summarize(rows,patch){
  for(const r of rows){
  data[r.status]=(data[r.status]||0)+1
  const candidate=r.options[0]
+ if(r.limited){data.limited=(data.limited||0)+1;continue}
  if(!candidate){data.reasons.removed=(data.reasons.removed||0)+1;continue}
  if(r.status!=='unchanged')for(const reason of candidate.faults)data.reasons[reason]=(data.reasons[reason]||0)+1
  if(data.suggestions.length<8&&['suggestion','proposed','review','blocked','ambiguous'].includes(r.status)){
@@ -85,14 +106,14 @@ export function summarize(rows,patch){
  return data
 }
 export function snapshot(html){
- if(!html||new TextEncoder().encode(html).length>500000)throw Error('Use a nonempty HTML file under 500 KB.')
+ if(!html||new TextEncoder().encode(html).length>5000000)throw Error('Use a nonempty HTML file up to 5 MB.')
  const t=document.createElement('template')
  t.innerHTML=html
  const root=t.content
  const all=[...root.querySelectorAll('[id]')],ids=new Set(),dupes=new Set()
  for(const n of all){if(ids.has(n.id))dupes.add(n.id);ids.add(n.id)}
  const controls=[...root.querySelectorAll('button,input[type=submit],input[type=button],input[type=image],a[href],[role=button]')]
- if(controls.length>80)throw Error('Select a smaller HTML section with at most 80 controls.')
+ if(controls.length>1500)throw Error('Select a smaller HTML section with at most 1500 controls.')
  const baseUrl=root.querySelector('base[href]')?.getAttribute('href')
  const forms=new Map()
  return controls.map(n=>{
@@ -101,7 +122,7 @@ export function snapshot(html){
  const fields=[...form.querySelectorAll('input,select,textarea')].filter(x=>!['button','submit','reset'].includes(x.type)).map(x=>[x.name,x.type,x.required,x.disabled,x.multiple,x.getAttribute('min'),x.getAttribute('max'),x.getAttribute('pattern')]).sort()
  forms.set(form,JSON.stringify(fields))
  }
- const label=(n.getAttribute('aria-label')||n.textContent||n.getAttribute('value')||n.id||'Unnamed control').trim().replace(/\s+/g,' ').slice(0,100)
- return {id:n.id,label,task:n.dataset.task||'',effect:n.dataset.effect||'',kind:JSON.stringify([n.localName,n.type,n.name,n.getAttribute('role'),n.getAttribute('value')]),disabled:!!(n.matches(':disabled,[aria-disabled=true]')||n.closest('[hidden],[inert],[aria-hidden=true]')||dupes.has(n.id)||n.hasAttribute('form')),fields:forms.get(form)||'[]',route:JSON.stringify([baseUrl,n.getAttribute('href'),form?.getAttribute('action'),form?.getAttribute('method'),n.getAttribute('formaction'),n.getAttribute('formmethod'),form?.getAttribute('enctype'),n.getAttribute('formtarget'),n.hasAttribute('formnovalidate')])}
+ const label=(n.getAttribute('aria-label')||n.textContent||n.getAttribute('value')||n.id||'Unnamed control').trim().replace(/\s+/g,' ')
+ return {id:n.id,label:label.slice(0,100),truncated:label.length>100,task:n.dataset.task||'',effect:n.dataset.effect||'',kind:JSON.stringify([n.localName,n.type,n.name,n.getAttribute('role'),n.getAttribute('value')]),disabled:!!(n.matches(':disabled,[aria-disabled=true]')||n.closest('[hidden],[inert],[aria-hidden=true]')||dupes.has(n.id)||n.hasAttribute('form')),fields:forms.get(form)||'[]',route:JSON.stringify([baseUrl,n.getAttribute('href'),form?.getAttribute('action'),form?.getAttribute('method'),n.getAttribute('formaction'),n.getAttribute('formmethod'),form?.getAttribute('enctype'),n.getAttribute('formtarget'),n.hasAttribute('formnovalidate'),form?.getAttribute('target'),form?.hasAttribute('novalidate'),n.getAttribute('formenctype')])}
  })
 }

@@ -9,13 +9,21 @@
 .theme-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
 #library-theme{font-size:14px;padding:8px 13px}
 :focus-visible{outline:3px solid #63a89b;outline-offset:3px}
+
+body{padding:clamp(16px,5vw,64px);overflow-wrap:anywhere}
+section,form{box-shadow:0 12px 38px #071f1912;border:1px solid #143e3425;padding:clamp(16px,4vw,30px)}
+.theme-bar{border-bottom:1px solid #73928565;padding-bottom:14px}
+.eyebrow{display:block;letter-spacing:.15em;font:bold 12px system-ui;text-transform:uppercase;margin-bottom:10px}
+#receipt:not(:empty),#status:not(:empty){border-left:3px solid #50af91;padding:10px 14px;background:#79b79e18}
+button:hover{filter:brightness(1.15)}
+@media(max-width:540px){button:not(#library-theme),select,input{width:100%}h1{font-size:38px}}
 </style>
 <div class="theme-bar"><a href="./">← AgentBridge</a><button id="library-theme" type="button">Light mode</button></div><h1>North Hall Library</h1>Sample website · Local reservations only
-<form action="/reserve" method="post" id="desk">
+<span class="eyebrow" style="margin-top:28px">01 · Choose a book</span><form action="/reserve" method="post" id="desk">
 <label>Book <select required name="bookId"><option value="bk1">The Data Atlas</option><option value="bk2">Practical Robotics</option><option value="bk3">Learning Rust</option></select></label>
 <button id="reserve-title" data-task="reserve" data-effect="write">Reserve title</button>
 <output id="receipt" role="status"></output></form>
-<section><strong>Integration test</strong><p>The old integration expects #hold. Try it first. Import the map from the renamed control example and retry.</p>
+<section><span class="eyebrow">02 · Integration test</span><strong>Can the old agent still reserve a book?</strong><ol><li>Select Try integration. The old action expects <code>#hold</code>.</li><li>Use the Renamed control example in AgentBridge. Approve the repair and export the map.</li><li>Import the map below. Select Try integration again.</li></ol>
 <label>Approved JSON map <input type=file id="map" accept=".json"></label>
 <p id="status"></p><button id="attempt">Try integration</button> <button id="rollback">Restore original ID</button>
 <small>Reload to clear reservations. This browser retains the approved map if local storage permits it.</small></section>

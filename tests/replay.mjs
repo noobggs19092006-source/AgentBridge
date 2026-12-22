@@ -35,8 +35,8 @@ console.log('PASS North Hall exported contract')
 // Local third-party documents. The mutations simulate changes, not vendor releases.
 for(const key of Object.keys(samples).filter(k=>k.startsWith('external'))){
  const input=samples[key]
- if(input.controls.length>80){
-  assert.throws(()=>snapshot(key),/at most 80/)
+ if(input.controls.length>1500){
+  assert.throws(()=>snapshot(key),/at most 1500/)
   console.log('LIMIT',key,input.controls.length,'controls, rejected intact')
   continue
  }

@@ -1,4 +1,4 @@
-# AgentBridge · v0.9
+# AgentBridge · v1.0 release candidate
 A browser tool for review of broken HTML control IDs. Rust WebAssembly ranks labels. Explicit contract checks decide which ID changes qualify for review. No login or provider key is necessary for local comparisons.
 
 ## Try the repair
@@ -20,7 +20,7 @@ A browser tool for review of broken HTML control IDs. Rust WebAssembly ranks lab
 7. On the hosted site, ask the agent "Why did this comparison fail?" The agent can inspect results. Only the user can approve a change.
 
 ## Scope
-The analyzer uses an inert HTML template. It reads up to 80 controls per snapshot and limits files to 500 KB. It supports explicit IDs, data-task and data-effect attributes. A stable status describes selected metadata only. A matching label cannot prove equal behavior. Never trust metadata alone. The analyzer does not execute uploaded code, infer arbitrary JavaScript behavior or write to external sites. Only the example consumes the ID map. The separate library lab simulates seven action changes.
+The analyzer uses an inert HTML template. It reads up to 1,500 controls per snapshot and limits each file to 5 MB. It supports explicit IDs, data-task and data-effect attributes. A stable status describes selected metadata only. A matching label cannot prove equal behavior. Never trust metadata alone. The analyzer does not execute uploaded code, infer arbitrary JavaScript behavior or write to external sites. Only the example consumes the ID map. The separate library lab simulates seven action changes.
 
 ## Verification
 Run bash verify.sh from the repository on Ubuntu. It expects the Cognizant clone under ~/Projects/AgentBridge/reference/agentic-web, Node 22+, Playwright and Brave or Chromium. Set CHROME_BIN for a custom path. For a new machine install Playwright and Brave or Chromium first. The script also detects the local Codex Playwright folder and no longer launches the internal Brave Snap executable. Use bash verify.sh --install-browser to download Chromium through Playwright if no compatible browser exists. The conformance tool may require Chrome specifically. See its README for optional live provider tests. Do not commit credentials.
@@ -83,6 +83,23 @@ bash package.sh
 python3 tests/release.py "releases/$(git rev-parse --short=12 HEAD)/AgentBridge-Pages.zip"
 ```
 
-The local reference run used documentation from Restic (24 controls), Passlib (46) and zlib (4). All 74 controls matched their original snapshots. The test changed destinations or disabled controls and found no exportable repair. The pip search page exceeded the 80-control limit with 84 controls. Select a smaller HTML section for large pages. Counts vary by document version.
+Run bash tests/documents.sh on a system with the listed Ubuntu documentation packages. The local run used 12 independent documents with 1,796 controls. The adapter replayed unchanged inputs and simulated destination changes or disabled controls. These tests exclude live website scripts and browser layout. Document versions affect the counts.
 
-The replay uses a DOM adapter and simulated changes. It does not run vendor scripts or measure production accuracy. Each timing uses the median of 21 comparisons without HTML parsing or rendering.
+## Large snapshots
+The inspector shows 12 results per page with changes first. An audit export includes all pages. For more than 80 controls on either side, the engine checks existing IDs first. Otherwise it selects the same control type and destination. More than 32 candidates in a group require a smaller section. The engine withholds export for that row. A label over 100 characters also requires review. A change to a destination can appear as a missing match. HTML alone cannot establish actual behavior.
+
+## Architecture
+```mermaid
+flowchart TD
+ A[Two HTML snapshots] --> B[Inert browser parser]
+ B --> C[ID and route index]
+ C --> D[Contract checks]
+ E[Rust and WebAssembly label scores] --> D
+ D --> F[Inspector and local report]
+ F --> G{Human approval}
+ G -->|Eligible and approved| H[JSON map]
+ H --> I[North Hall sample library]
+ F --> J[Read-only summary of active tab]
+ K[Separate simulated trials] --> J
+ J --> L[Optional AI explanation]
+```
