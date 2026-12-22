@@ -22,7 +22,11 @@ export function studio(score){
  <nav class="tools"><button id="auditFile">Save audit</button><div><button id="undo">Undo approval</button> <button class="primary" id="patch">Export mapping ↓</button></div></nav>
  <details><summary>What qualifies for a repair?</summary><p>Each control needs a unique ID. The task, permission, form fields and destination must match. Add data-task and data-effect to declare the task and permission. Use read, write or irreversible. A label match alone cannot prove behavior. Only the sample library can import this format directly.</p></details>`
  let rows=[],patch=[],generation=0
- function clear(){panel.audit=null;rows=[];patch=[];el('changes').replaceChildren();el('summary').textContent='Compare both versions to inspect the changes.';el('undo').disabled=el('patch').disabled=el('auditFile').disabled=true}
+ // Only links in or near the viewport need to animate.
+ const visible=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{
+  for(const entry of entries)entry.target.toggleAttribute('data-wire-paused',!entry.isIntersecting)
+ },{rootMargin:'120px'}):null
+ function clear(){visible?.disconnect();panel.audit=null;rows=[];patch=[];el('changes').replaceChildren();el('summary').textContent='Compare both versions to inspect the changes.';el('undo').disabled=el('patch').disabled=el('auditFile').disabled=true}
  function make(tag,cls,value){const n=document.createElement(tag);n.className=cls;n.textContent=value;return n}
  function side(name,id,label,cls){
  const n=make('div',cls,'');n.append(make('small','',name),make('strong','',id?'#'+id:'No ID'),make('span','',label));return n}
@@ -30,7 +34,7 @@ export function studio(score){
  const audit=panel.audit=summarize(rows,patch)
  el('summary').textContent=rows.length?rows.length+' original control'+(rows.length===1?'':'s')+'   /   '+((audit.stable||0)+(audit.unchanged||0))+' unchanged   /   '+patch.length+' approved':'No controls in the original HTML. Try a form, button or link.'
  el('undo').disabled=el('patch').disabled=!patch.length;el('auditFile').disabled=!rows.length
- const list=el('changes');list.replaceChildren()
+ const list=el('changes');visible?.disconnect();list.replaceChildren()
  const same=make('details','unchangedGroup','')
  const count=(audit.unchanged||0)+(audit.stable||0)
  same.append(make('summary','',count+' unchanged · View controls'))
@@ -76,6 +80,7 @@ export function studio(score){
  item.append(more)}
  if(rows.length>1&&['stable','unchanged'].includes(r.status))same.append(item)
  else list.append(item)
+ if(r.status==='proposed'&&!applied)visible?.observe(item)
  })
  if(count&&rows.length>1)list.append(same)
  }

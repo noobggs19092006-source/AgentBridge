@@ -1,4 +1,4 @@
-# AgentBridge · v0.6
+# AgentBridge · v0.7
 A browser tool for review of broken HTML control IDs. Rust WebAssembly ranks labels. Explicit contract checks decide which ID changes qualify for review. No login or provider key is necessary for local comparisons.
 
 ## Try the repair
@@ -55,3 +55,7 @@ The Inspector and Repair tests tabs share one assistant. A tab change keeps the 
 Design references from [Richard Eve's reel](https://www.instagram.com/reel/DhHv0TxhNtx/) include [affectUI](https://www.affectui.com/), [HorizonX](https://horizonx.so/), [Libraries.dev](https://libraries.dev/), [Bencho](https://bencho.dev/), [BoardUI](https://www.boardui.com/), [beUI](https://beui.dev/), [Transitions.dev](https://transitions.dev/), [Arc UI](https://uiarc.dev/), [Kobra](https://kobra.systems/), and [Evil Charts](https://evilcharts.com/). The dashboard uses local CSS and SVG graphics. It needs no additional UI packages.
 
 The dashboard starts in dark mode. Select Light mode to change the theme. The browser stores the choice when local storage is available. Open AI model settings below the chat to select a provider.
+
+The dashboard uses continuous animation for proposed links. The animation stops for blocked cases and follows the reduced-motion setting. On browsers with customizable native selects, the scenario and book pickers use the same glass palette. Older browsers keep their native menu. The sample library has a separate dark/light switch. It inherits the dashboard theme until the visitor chooses a library theme.
+
+The normal dashboard uses static glass reflections and limits backdrop blur to open menus. It pauses proposed-link animations outside the viewport. Add `?fps=1` to the page URL to see the approximate frame callback rate and the longest frame gap in each sample. The number depends on the display, browser and active workload. It is not a GPU benchmark. The hosted UI test checks the agent card and detail window in both themes.

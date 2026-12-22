@@ -32,6 +32,7 @@ pid=$!
 trap 'kill "$pid" 2>/dev/null || true' EXIT
 sleep 1
 kill -0 "$pid"
+node browser-ui.cjs http://127.0.0.1:8174/
 args=()
 if [[ -n "${CHROME_BIN:-}" ]]; then args+=(--chrome "$CHROME_BIN"); fi
 node "$R/conformance/check_site.mjs" http://127.0.0.1:8174/ --local-site "${args[@]}"

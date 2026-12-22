@@ -33,6 +33,27 @@ if(document.querySelector){
  window.addEventListener('hashchange',route)
  route()
 }
+// Opt-in timing display. Sample browser frame callbacks only when requested.
+if(typeof requestAnimationFrame==='function'&&new URLSearchParams(location.search).get('fps')==='1'){
+ const meter=document.createElement('output')
+ meter.id='fps-meter'
+ meter.textContent='FPS: sampling…'
+ document.body.append(meter)
+ let start=0,count=0,previous=0,maxGap=0,lastScroll=-Infinity
+ window.addEventListener('scroll',()=>{lastScroll=performance.now()},{passive:true,capture:true})
+ function measure(now){
+  if(!start||!previous||now-previous>2000){start=now;count=0;maxGap=0}
+  else{count++;maxGap=Math.max(maxGap,now-previous)}
+  previous=now
+  if(now-start>=1000){
+   const fps=Math.round(count*1000/(now-start))
+   meter.textContent='FPS: '+fps+' · '+(now-lastScroll<350?'scroll':'idle')+' · longest frame: '+Math.round(maxGap)+' ms'
+   start=now;count=0;maxGap=0
+  }
+  requestAnimationFrame(measure)
+ }
+ requestAnimationFrame(measure)
+}
 function compare(){$('pct').textContent=score($('first').value,$('second').value).toFixed(1)+'%'}
 $('first').oninput=$('second').oninput=compare;compare()
 for(const k of Object.keys(cases))$('version').add(new Option(k,k))
