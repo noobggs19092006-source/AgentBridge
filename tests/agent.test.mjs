@@ -32,6 +32,7 @@ test('Cognizant runs a read-only inspection without a key or external request',a
  assert.deepEqual(model.toolNames(0).filter(x=>x.startsWith('website_')),['website_inspect_integration'])
  const response=model.toolResults(1)[0]
  assert.equal(response.status,'succeeded')
+ assert.match(JSON.stringify(response),/"activeView":"inspector"/)
  assert.match(JSON.stringify(response),/"blocked":2/)
  assert.doesNotMatch(JSON.stringify(model.calls),/PRIVATE_PAGE_EXAMPLE/)
  assert.deepEqual(state.inspect(),before)

@@ -1,4 +1,4 @@
-# AgentBridge · v0.8
+# AgentBridge · v0.9
 A browser tool for review of broken HTML control IDs. Rust WebAssembly ranks labels. Explicit contract checks decide which ID changes qualify for review. No login or provider key is necessary for local comparisons.
 
 ## Try the repair
@@ -66,3 +66,10 @@ The normal dashboard uses static glass reflections and limits backdrop blur to o
 - Open Repair history to view the last 25 events in this tab. Reload the tab to clear the history. Undo removes a pending approval. It does not change a file that you exported earlier.
 - The hosted browser test saves three screenshots and a scroll report under releases/review. The report measures frame callbacks over a three-second scroll at 1280 × 600. The 95th percentile indicates the gap that 95 percent of the samples did not exceed. Compare runs on the same device. Use ?fps=1 for a separate check on your display.
 - See SUBMISSION.md for the demo script and review checklist.
+
+## Version 0.9
+Select Local check for a rule-based summary without a provider request. The panel also opens after a failed AI turn. Expand chat enlarges the assistant. Escape restores the dashboard. Use Save and start to activate a model. Save setup only stores the profile.
+
+The agent receives the active view, separate lab results and an inspector summary. The summary includes up to eight issues with up to four numbered candidates each. It excludes raw labels and IDs. A match confirms only the declared attributes. A similarity score cannot prove the result of a website action.
+
+The runtime retries a model request once after HTTP 503 with a short delay. It skips long or unsupported Retry-After values. It never replays a website action. A retry can consume provider quota. The original turn deadline still applies.

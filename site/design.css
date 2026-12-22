@@ -302,3 +302,10 @@ button,input,select,textarea,.picker select,.evidence span,header a[aria-current
 #studio .picker label{max-width:100%;min-width:0}
 #example{max-width:100%}
 @media(max-width:560px){#example{display:block;margin:6px 0 0}}
+.workspace:has(#assistant.expanded){display:block}
+#assistant.expanded{max-width:1100px;margin:0 auto}
+#assistant.expanded #agent-app [data-ns-slot=chat]{height:65vh}
+.assist-tools{justify-content:flex-start;gap:8px;margin:12px 0}
+#assistant #localResult{white-space:pre-line;color:var(--ink);background:var(--agent-detail);padding:14px;border-radius:12px;border:1px solid var(--line);margin:12px 0}
+#elapsed{font:13px monospace;color:var(--dim)}
+#agent-app .ns-msg.bot{line-height:1.6;font-size:15px}

@@ -86,6 +86,8 @@ $('approve').onclick=()=>{const s=state.inspect();review('Approve this repair?',
 $('reserve').onclick=()=>{const id=Number($('book').value);review('Reserve this book?',books[id],()=>state.reserve(id,true)?'Reservation complete.':'The book already has a reservation or the action failed.')}
 $('download').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(state.inspect(),null,2)],{type:'application/json'}));a.download='agentbridge-report.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 render()
+import {installHelp} from './help.js'
+installHelp(state)
 let settingsRequested=false
 $('provider').querySelector('summary').onclick=()=>{settingsRequested=true}
-try{const {boot}=await import('./runtime/index.js');await boot('#agent-app',{originUrl:new URL('./',import.meta.url).href,sandboxWorkerUrl:new URL('./runtime/sandbox-worker.js',import.meta.url).href});if(!settingsRequested)$('provider').open=false;$('assistant-status').textContent='Use AI model settings to select a provider.'}catch(e){$('assistant-status').textContent='AI unavailable. Local tests remain available.';console.error(e)}
+try{const {boot}=await import('./runtime/index.js');await boot('#agent-app',{originUrl:new URL('./',import.meta.url).href,sandboxWorkerUrl:new URL('./runtime/sandbox-worker.js',import.meta.url).href});if(!settingsRequested)$('provider').open=false;$('assistant-status').textContent='Check the active model under AI model settings.'}catch(e){$('assistant-status').textContent='AI unavailable. Local tests remain available.';console.error(e)}

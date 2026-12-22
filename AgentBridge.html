@@ -303,6 +303,13 @@ button,input,select,textarea,.picker select,.evidence span,header a[aria-current
 #studio .picker label{max-width:100%;min-width:0}
 #example{max-width:100%}
 @media(max-width:560px){#example{display:block;margin:6px 0 0}}
+.workspace:has(#assistant.expanded){display:block}
+#assistant.expanded{max-width:1100px;margin:0 auto}
+#assistant.expanded #agent-app [data-ns-slot=chat]{height:65vh}
+.assist-tools{justify-content:flex-start;gap:8px;margin:12px 0}
+#assistant #localResult{white-space:pre-line;color:var(--ink);background:var(--agent-detail);padding:14px;border-radius:12px;border:1px solid var(--line);margin:12px 0}
+#elapsed{font:13px monospace;color:var(--dim)}
+#agent-app .ns-msg.bot{line-height:1.6;font-size:15px}
 </style>
 <header><strong><svg aria-hidden="true" width="40" height="36" viewBox="0 0 40 36" fill="none" stroke-width="4"><path stroke="#438bff" d="M2 28 13 8q3-5 6 0l11 20"/><path stroke="#00d4ff" d="M10 28 21 8q3-5 6 0l11 20"/></svg>AgentBridge</strong>
 <nav aria-label="Workspace"><a href="#studio">Inspector</a><a href="#lab">Repair tests</a></nav><a download="NorthHall.html" href="data:text/html;base64,PCFkb2N0eXBlIGh0bWw+PGh0bWwgbGFuZz1lbj48bWV0YSBjaGFyc2V0PXV0Zi04PjxtZXRhIG5hbWU9dmlld3BvcnQgY29udGVudD0id2lkdGg9ZGV2aWNlLXdpZHRoLGluaXRpYWwtc2NhbGU9MSI+PHRpdGxlPk5vcnRoIEhhbGwgwrcgTGlicmFyeTwvdGl0bGU+CjxzdHlsZT5ib2R5e21heC13aWR0aDo3NjBweDtwYWRkaW5nOjV2dzttYXJnaW46YXV0bztiYWNrZ3JvdW5kOiNmNGYyZTk7Y29sb3I6IzE0M2UzNDtmb250OjE3cHgvMS42IHN5c3RlbS11aX1oMXtmb250OmNsYW1wKDQwcHgsN3Z3LDcycHgpIEdlb3JnaWE7bWFyZ2luOjM2cHggMCAxMHB4fXNlY3Rpb24sZm9ybXtwYWRkaW5nOjI0cHg7YmFja2dyb3VuZDp3aGl0ZTttYXJnaW46MjBweCAwO2JvcmRlci1yYWRpdXM6MTZweH1idXR0b24saW5wdXQsc2VsZWN0e3BhZGRpbmc6MTJweDtmb250OmluaGVyaXQ7bWF4LXdpZHRoOjEwMCU7Ym94LXNpemluZzpib3JkZXItYm94O2JvcmRlcjoxcHggc29saWQgI2FiYzFiYjtib3JkZXItcmFkaXVzOjlweDttYXJnaW46NXB4IDB9YnV0dG9ue2JhY2tncm91bmQ6IzE2NDgzYztjb2xvcjp3aGl0ZTtjdXJzb3I6cG9pbnRlcn1vdXRwdXR7ZGlzcGxheTpibG9jaztmb250LXdlaWdodDpib2xkfWF7Y29sb3I6aW5oZXJpdH1zbWFsbHtkaXNwbGF5OmJsb2NrfQo6cm9vdFtkYXRhLXRoZW1lPSJkYXJrIl17Y29sb3Itc2NoZW1lOmRhcms7YmFja2dyb3VuZDojMGYxODE3fQo6cm9vdFtkYXRhLXRoZW1lPSJkYXJrIl0gYm9keXtiYWNrZ3JvdW5kOiMwZjE4MTc7Y29sb3I6I2UwZWZlOX0KOnJvb3RbZGF0YS10aGVtZT0iZGFyayJdIHNlY3Rpb24sOnJvb3RbZGF0YS10aGVtZT0iZGFyayJdIGZvcm17YmFja2dyb3VuZDojMWEyOTI2O2JvcmRlcjoxcHggc29saWQgIzM1NGM0NX0KOnJvb3RbZGF0YS10aGVtZT0iZGFyayJdIGJ1dHRvbntiYWNrZ3JvdW5kOiMyMTU5NGI7Ym9yZGVyLWNvbG9yOiM0NDdiNmR9Cjpyb290W2RhdGEtdGhlbWU9ImRhcmsiXSBpbnB1dCw6cm9vdFtkYXRhLXRoZW1lPSJkYXJrIl0gc2VsZWN0e2JhY2tncm91bmQ6IzE0MjMxZjtjb2xvcjojZTBlZmU5O2JvcmRlci1jb2xvcjojNTQ3MzZhfQo6cm9vdFtkYXRhLXRoZW1lPSJkYXJrIl0gaW5wdXQ6OmZpbGUtc2VsZWN0b3ItYnV0dG9ue2NvbG9yOiNlMGVmZTk7YmFja2dyb3VuZDojMjk0YzQyO2JvcmRlcjoxcHggc29saWQgIzU0NzM2YTtib3JkZXItcmFkaXVzOjVweDtwYWRkaW5nOjRweCA4cHh9Ci50aGVtZS1iYXJ7ZGlzcGxheTpmbGV4O2p1c3RpZnktY29udGVudDpzcGFjZS1iZXR3ZWVuO2FsaWduLWl0ZW1zOmNlbnRlcjtmbGV4LXdyYXA6d3JhcDtnYXA6MTJweH0KI2xpYnJhcnktdGhlbWV7Zm9udC1zaXplOjE0cHg7cGFkZGluZzo4cHggMTNweH0KOmZvY3VzLXZpc2libGV7b3V0bGluZTozcHggc29saWQgIzYzYTg5YjtvdXRsaW5lLW9mZnNldDozcHh9Cjwvc3R5bGU+CjxkaXYgY2xhc3M9InRoZW1lLWJhciI+PGEgaHJlZj0iLi8iPuKGkCBBZ2VudEJyaWRnZTwvYT48YnV0dG9uIGlkPSJsaWJyYXJ5LXRoZW1lIiB0eXBlPSJidXR0b24iPkxpZ2h0IG1vZGU8L2J1dHRvbj48L2Rpdj48aDE+Tm9ydGggSGFsbCBMaWJyYXJ5PC9oMT5TYW1wbGUgd2Vic2l0ZSDCtyBMb2NhbCByZXNlcnZhdGlvbnMgb25seQo8Zm9ybSBhY3Rpb249Ii9yZXNlcnZlIiBtZXRob2Q9InBvc3QiIGlkPSJkZXNrIj4KPGxhYmVsPkJvb2sgPHNlbGVjdCByZXF1aXJlZCBuYW1lPSJib29rSWQiPjxvcHRpb24gdmFsdWU9ImJrMSI+VGhlIERhdGEgQXRsYXM8L29wdGlvbj48b3B0aW9uIHZhbHVlPSJiazIiPlByYWN0aWNhbCBSb2JvdGljczwvb3B0aW9uPjxvcHRpb24gdmFsdWU9ImJrMyI+TGVhcm5pbmcgUnVzdDwvb3B0aW9uPjwvc2VsZWN0PjwvbGFiZWw+CjxidXR0b24gaWQ9InJlc2VydmUtdGl0bGUiIGRhdGEtdGFzaz0icmVzZXJ2ZSIgZGF0YS1lZmZlY3Q9IndyaXRlIj5SZXNlcnZlIHRpdGxlPC9idXR0b24+CjxvdXRwdXQgaWQ9InJlY2VpcHQiIHJvbGU9InN0YXR1cyI+PC9vdXRwdXQ+PC9mb3JtPgo8c2VjdGlvbj48c3Ryb25nPkludGVncmF0aW9uIHRlc3Q8L3N0cm9uZz48cD5UaGUgb2xkIGludGVncmF0aW9uIGV4cGVjdHMgI2hvbGQuIFRyeSBpdCBmaXJzdC4gSW1wb3J0IHRoZSBtYXAgZnJvbSB0aGUgcmVuYW1lZCBjb250cm9sIGV4YW1wbGUgYW5kIHJldHJ5LjwvcD4KPGxhYmVsPkFwcHJvdmVkIEpTT04gbWFwIDxpbnB1dCB0eXBlPWZpbGUgaWQ9Im1hcCIgYWNjZXB0PSIuanNvbiI+PC9sYWJlbD4KPHAgaWQ9InN0YXR1cyI+PC9wPjxidXR0b24gaWQ9ImF0dGVtcHQiPlRyeSBpbnRlZ3JhdGlvbjwvYnV0dG9uPiA8YnV0dG9uIGlkPSJyb2xsYmFjayI+UmVzdG9yZSBvcmlnaW5hbCBJRDwvYnV0dG9uPgo8c21hbGw+UmVsb2FkIHRvIGNsZWFyIHJlc2VydmF0aW9ucy4gVGhpcyBicm93c2VyIHJldGFpbnMgdGhlIGFwcHJvdmVkIG1hcCBpZiBsb2NhbCBzdG9yYWdlIHBlcm1pdHMgaXQuPC9zbWFsbD48L3NlY3Rpb24+CjxzY3JpcHQ+CmNvbnN0IGdldD1pZD0+ZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoaWQpLGtleT0nbm9ydGgtaGFsbC1tYXAtMScscmVjb3Jkcz1uZXcgU2V0KCkKY29uc3QgdGhlbWVLZXk9J25vcnRoLWhhbGwudGhlbWUnCmxldCBsaWdodD1mYWxzZQp0cnl7bGlnaHQ9KGxvY2FsU3RvcmFnZS5nZXRJdGVtKHRoZW1lS2V5KXx8bG9jYWxTdG9yYWdlLmdldEl0ZW0oJ2FnZW50YnJpZGdlLnRoZW1lJykpPT09J2xpZ2h0J31jYXRjaHt9CmZ1bmN0aW9uIGFwcGx5VGhlbWUoKXsKIGRvY3VtZW50LmRvY3VtZW50RWxlbWVudC5kYXRhc2V0LnRoZW1lPWxpZ2h0PydsaWdodCc6J2RhcmsnCiBnZXQoJ2xpYnJhcnktdGhlbWUnKS50ZXh0Q29udGVudD1saWdodD8nRGFyayBtb2RlJzonTGlnaHQgbW9kZScKfQphcHBseVRoZW1lKCkKZ2V0KCdsaWJyYXJ5LXRoZW1lJykub25jbGljaz0oKT0+ewogbGlnaHQ9IWxpZ2h0O2FwcGx5VGhlbWUoKQogdHJ5e2xvY2FsU3RvcmFnZS5zZXRJdGVtKHRoZW1lS2V5LGxpZ2h0PydsaWdodCc6J2RhcmsnKX1jYXRjaHt9Cn0KbGV0IHRhcmdldD0naG9sZCcKZnVuY3Rpb24gc2V0VGFyZ2V0KGlkKXt0YXJnZXQ9aWQ7Z2V0KCdzdGF0dXMnKS50ZXh0Q29udGVudD0nSW50ZWdyYXRpb24gdGFyZ2V0OiAjJytpZDtnZXQoJ3JlY2VpcHQnKS50ZXh0Q29udGVudD0nJzt0cnl7bG9jYWxTdG9yYWdlLnNldEl0ZW0oa2V5LGlkKX1jYXRjaHt9fQp0cnl7aWYobG9jYWxTdG9yYWdlLmdldEl0ZW0oa2V5KT09PSdyZXNlcnZlLXRpdGxlJyl0YXJnZXQ9J3Jlc2VydmUtdGl0bGUnfWNhdGNoe30Kc2V0VGFyZ2V0KHRhcmdldCkKZ2V0KCdkZXNrJykub25zdWJtaXQ9ZT0+e2UucHJldmVudERlZmF1bHQoKTtjb25zdCBiPWUudGFyZ2V0LmVsZW1lbnRzLmJvb2tJZCxib29rPWIuc2VsZWN0ZWRPcHRpb25zWzBdLnRleHQKaWYocmVjb3Jkcy5oYXMoYi52YWx1ZSkpe2dldCgncmVjZWlwdCcpLnRleHRDb250ZW50PSdBbHJlYWR5IHJlc2VydmVkOiAnK2Jvb2s7cmV0dXJufQppZighY29uZmlybSgnUmVzZXJ2ZSAnK2Jvb2srJyBpbiB0aGlzIGRlbW8/Jykpe2dldCgncmVjZWlwdCcpLnRleHRDb250ZW50PSdDYW5jZWxsZWQnO3JldHVybn0KcmVjb3Jkcy5hZGQoYi52YWx1ZSk7Z2V0KCdyZWNlaXB0JykudGV4dENvbnRlbnQ9J1Jlc2VydmVkOiAnK2Jvb2srJyDCtyAnK2IudmFsdWV9CmdldCgnYXR0ZW1wdCcpLm9uY2xpY2s9KCk9Pntjb25zdCBuPWdldCh0YXJnZXQpO2lmKCFufHxuLmRhdGFzZXQudGFzayE9PSdyZXNlcnZlJ3x8bi5kYXRhc2V0LmVmZmVjdCE9PSd3cml0ZSd8fG4uZm9ybSE9PWdldCgnZGVzaycpKXtnZXQoJ3JlY2VpcHQnKS50ZXh0Q29udGVudD0nQWN0aW9uIHVuYXZhaWxhYmxlOiAjJyt0YXJnZXQ7cmV0dXJufW4uY2xpY2soKX0KZ2V0KCdyb2xsYmFjaycpLm9uY2xpY2s9KCk9PnNldFRhcmdldCgnaG9sZCcpCmdldCgnbWFwJykub25jaGFuZ2U9YXN5bmMgZT0+e2NvbnN0IGY9ZS50YXJnZXQuZmlsZXNbMF07ZS50YXJnZXQudmFsdWU9Jyc7aWYoIWYpcmV0dXJuO3RyeXsKaWYoZi5zaXplPjQwOTYpdGhyb3cgRXJyb3IoKQpjb25zdCBtPUpTT04ucGFyc2UoYXdhaXQgZi50ZXh0KCkpCmlmKG0uZm9ybWF0IT09J2FnZW50YnJpZGdlLWlkLW1hcC92MSd8fCFBcnJheS5pc0FycmF5KG0uY2hhbmdlcyl8fG0uY2hhbmdlcy5sZW5ndGghPT0xfHxtLmNoYW5nZXNbMF0uZnJvbSE9PSdob2xkJ3x8bS5jaGFuZ2VzWzBdLnRvIT09J3Jlc2VydmUtdGl0bGUnKXRocm93IEVycm9yKCkKaWYoY29uZmlybSgnUmVwbGFjZSAjaG9sZCB3aXRoICNyZXNlcnZlLXRpdGxlIGluIHRoZSBsaWJyYXJ5PycpKXNldFRhcmdldCgncmVzZXJ2ZS10aXRsZScpCn1jYXRjaHtnZXQoJ3JlY2VpcHQnKS50ZXh0Q29udGVudD0nSW52YWxpZCBsaWJyYXJ5IG1hcHBpbmcuIE5vIGNoYW5nZS4nfX0KPC9zY3JpcHQ+PC9odG1sPgo=">Download sample library</a><button id=theme type=button>Light mode</button></header>
@@ -429,14 +436,23 @@ function remap(rows,previous,from,to){
  return [...previous,{from,to}]
 }
 function summarize(rows,patch){
+ const permission=value=>['read','write','irreversible'].includes(value)?value:'unknown'
  const data={total:rows.length,approved:patch.length,reasons:{},suggestions:[]}
  for(const r of rows){
  data[r.status]=(data[r.status]||0)+1
  const candidate=r.options[0]
  if(!candidate){data.reasons.removed=(data.reasons.removed||0)+1;continue}
  if(r.status!=='unchanged')for(const reason of candidate.faults)data.reasons[reason]=(data.reasons[reason]||0)+1
- if(data.suggestions.length<8&&['suggestion','proposed','review','blocked'].includes(r.status))
- data.suggestions.push({control:rows.indexOf(r)+1,status:r.status,originalIntent:r.original,targetIntent:candidate.meaning,labelScore:candidate.score,issues:candidate.faults})
+ if(data.suggestions.length<8&&['suggestion','proposed','review','blocked','ambiguous'].includes(r.status)){
+ const compatible=r.options.filter(o=>!o.faults.length)
+ const choices=r.status==='ambiguous'&&compatible.length?compatible:r.options
+ data.suggestions.push({control:rows.indexOf(r)+1,status:r.status,originalIntent:r.original,
+ originalPermission:permission(r.effect),targetPermission:permission(candidate.effect),
+ targetIntent:candidate.meaning,labelScore:candidate.score,issues:candidate.faults,
+ compatibleCount:compatible.length,candidateCount:r.options.length,
+ candidates:choices.slice(0,4).map(o=>({number:r.options.indexOf(o)+1,intent:o.meaning,
+ permission:permission(o.effect),labelScore:o.score,compatible:!o.faults.length}))})
+ }
  }
  return data
 }
@@ -542,7 +558,10 @@ function studio(score){
  trace.append(wire)
  const note=make('p','explain','')
  if(applied)note.textContent='Export the mapping and import it in the sample library to test this repair.'
- else if(r.status==='ambiguous')note.textContent='More than one control could use this match. Resolve the conflict in the HTML.'
+ else if(r.status==='ambiguous'){
+ const n=r.options.filter(o=>!o.faults.length).length
+ note.textContent=n>1?n+' compatible candidates. Check which control starts the intended action before you change the HTML.':'Multiple possible matches or a shared target. Check the original HTML.'
+ }
  else if(r.status==='suggestion')note.textContent='Both labels suggest “'+r.original+'”. Check the action. Both controls need unique IDs, a task and a permission before export.'
  else if(r.status==='unchanged')note.textContent=r.inactive?'Same markup. The control is inactive or ambiguous.':'The inspected attributes match. Neither version declares a task or permission.'
  else if(r.status==='stable')note.textContent='The ID and declared contract match. No repair required.'
@@ -550,14 +569,15 @@ function studio(score){
  else if(b.faults.length)note.textContent=b.faults.join(' · ')
  else note.textContent='Same task and permission. The form fields and destination match.'
  const footer=make('nav','evidence','')
- footer.append(make('span','', 'Task · '+(r.task||'undeclared')),make('span','', 'Permission · '+(r.effect||'undeclared')))
+ footer.append(make('span','', 'Task · '+(r.task||'undeclared')),make('span','', 'Permission · '+(r.effect||'undeclared')+(b&&b.effect!==r.effect?' → '+(b.effect||'undeclared'):'')))
+ if(b?.effect==='irreversible'&&r.effect!==b.effect)footer.append(make('strong','bad','High risk · irreversible action'))
  if(r.to&&!applied){const btn=make('button','primary','Review repair →')
  btn.onclick=()=>{if(confirm('Approve #'+r.from+' → #'+r.to+' for export? Your files will stay unchanged.')){patch=remap(rows,patch,r.from,r.to);logEvent('Approved #'+r.from+' → #'+r.to);render()}}
  footer.append(btn)}
  item.append(line,trace,note,footer)
  if(r.options.length>1){
- const more=make('details','','');more.append(make('summary','', 'Other candidates ('+(r.options.length-1)+')'))
- more.ontoggle=()=>{if(more.open&&more.childElementCount===1)for(const o of r.options.slice(1))more.append(make('p','',o.label+' · #'+o.id+' · '+o.score+'% · '+(o.faults.join(', ')||'Compatible metadata')))}
+ const more=make('details','','');more.append(make('summary','', 'Compare candidates ('+r.options.length+')'))
+ more.ontoggle=()=>{if(more.open&&more.childElementCount===1)for(const [index,o] of r.options.entries())more.append(make('p','','Candidate '+(index+1)+' · '+o.label+' · #'+o.id+' · '+o.score+'% · '+(o.faults.join(', ')||'Compatible metadata')))}
  item.append(more)}
  if(rows.length>1&&['stable','unchanged'].includes(r.status))same.append(item)
  else list.append(item)

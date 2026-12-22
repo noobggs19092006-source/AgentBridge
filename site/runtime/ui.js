@@ -1,3 +1,4 @@
+// AgentBridge v0.9: turn events, explicit question retry and setup guidance.
 // ui.js — the themeable chat + execution-trace inspector.
 // Changed by agentic-web. See README.md in this folder for what changed.
 //
@@ -407,7 +408,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
           <label>Provider URL (optional) <input id="ns-router" placeholder="Uses the configured default"></label>
           <div id="ns-router-hint" class="ns-hint"></div>
           <div class="ns-profile-actions">
-            <button id="ns-save-profile" class="ghost">Save setup</button>
+            <button id="ns-save-profile" class="ghost">Save setup only</button>
             <button id="ns-delete-profile" class="ghost">Delete setup</button>
           </div>
         </div>
@@ -659,7 +660,9 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     currentBot = null;
     // The engine adds the private context it keeps for this chat.
     const stream = engine.streamTurn(text, { interaction });
+    msgs.querySelectorAll('.ab-retry').forEach(button=>button.remove());
     activeTurnStream = stream;
+    root.dispatchEvent(new Event('ab-start'));
     setTurnInputState(true);
     try {
       let result = null;
@@ -668,6 +671,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
         if (event.type === "turn.completed") result = event.result;
       }
       if (!result) throw new Error("The agent turn ended without a result.");
+      root.dispatchEvent(new Event('ab-success'));
       turnStatusController.finalAnswerStarted();
       const clean = visibleText(result.text);
       // Always show the cleaned text — never the raw answer or retained streamed text
@@ -680,7 +684,20 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
       requestAnimationFrame(() => { msgs.scrollTop = msgs.scrollHeight; });
     } catch (err) {
       turnStatusController.clear();
+      root.dispatchEvent(new Event('ab-error'));
       addBubble(msgs, "bot", "⚠️ " + err.message);
+      if (!interaction) {
+        const retry = document.createElement('button');
+        retry.type = 'button';
+        retry.className = 'ab-retry';
+        retry.textContent = 'Retry question';
+        retry.onclick = async () => {
+          retry.disabled = true;
+          try { await runUserTurn(text); } finally { retry.disabled = false; }
+        };
+        msgs.append(retry);
+        msgs.scrollTop = msgs.scrollHeight;
+      }
     } finally {
       turnStatusController.clear();
       if (activeTurnStream === stream) activeTurnStream = null;
@@ -1222,7 +1239,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     selectedProfile = res.profile;
     profileNameEl.value = res.profile.name;
     refreshProfileOptions(res.profile.id);
-    setProfileHint(`Saved setup "${res.profile.name}".`);
+    setProfileHint(`Saved setup "${res.profile.name}". Select Save and start to activate it.`);
     return res.profile;
   };
   refreshProfileOptions(selectedProfile?.id || "");

@@ -64,14 +64,23 @@ export function remap(rows,previous,from,to){
  return [...previous,{from,to}]
 }
 export function summarize(rows,patch){
+ const permission=value=>['read','write','irreversible'].includes(value)?value:'unknown'
  const data={total:rows.length,approved:patch.length,reasons:{},suggestions:[]}
  for(const r of rows){
  data[r.status]=(data[r.status]||0)+1
  const candidate=r.options[0]
  if(!candidate){data.reasons.removed=(data.reasons.removed||0)+1;continue}
  if(r.status!=='unchanged')for(const reason of candidate.faults)data.reasons[reason]=(data.reasons[reason]||0)+1
- if(data.suggestions.length<8&&['suggestion','proposed','review','blocked'].includes(r.status))
- data.suggestions.push({control:rows.indexOf(r)+1,status:r.status,originalIntent:r.original,targetIntent:candidate.meaning,labelScore:candidate.score,issues:candidate.faults})
+ if(data.suggestions.length<8&&['suggestion','proposed','review','blocked','ambiguous'].includes(r.status)){
+ const compatible=r.options.filter(o=>!o.faults.length)
+ const choices=r.status==='ambiguous'&&compatible.length?compatible:r.options
+ data.suggestions.push({control:rows.indexOf(r)+1,status:r.status,originalIntent:r.original,
+ originalPermission:permission(r.effect),targetPermission:permission(candidate.effect),
+ targetIntent:candidate.meaning,labelScore:candidate.score,issues:candidate.faults,
+ compatibleCount:compatible.length,candidateCount:r.options.length,
+ candidates:choices.slice(0,4).map(o=>({number:r.options.indexOf(o)+1,intent:o.meaning,
+ permission:permission(o.effect),labelScore:o.score,compatible:!o.faults.length}))})
+ }
  }
  return data
 }

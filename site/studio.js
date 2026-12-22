@@ -79,7 +79,10 @@ export function studio(score){
  trace.append(wire)
  const note=make('p','explain','')
  if(applied)note.textContent='Export the mapping and import it in the sample library to test this repair.'
- else if(r.status==='ambiguous')note.textContent='More than one control could use this match. Resolve the conflict in the HTML.'
+ else if(r.status==='ambiguous'){
+ const n=r.options.filter(o=>!o.faults.length).length
+ note.textContent=n>1?n+' compatible candidates. Check which control starts the intended action before you change the HTML.':'Multiple possible matches or a shared target. Check the original HTML.'
+ }
  else if(r.status==='suggestion')note.textContent='Both labels suggest “'+r.original+'”. Check the action. Both controls need unique IDs, a task and a permission before export.'
  else if(r.status==='unchanged')note.textContent=r.inactive?'Same markup. The control is inactive or ambiguous.':'The inspected attributes match. Neither version declares a task or permission.'
  else if(r.status==='stable')note.textContent='The ID and declared contract match. No repair required.'
@@ -87,14 +90,15 @@ export function studio(score){
  else if(b.faults.length)note.textContent=b.faults.join(' · ')
  else note.textContent='Same task and permission. The form fields and destination match.'
  const footer=make('nav','evidence','')
- footer.append(make('span','', 'Task · '+(r.task||'undeclared')),make('span','', 'Permission · '+(r.effect||'undeclared')))
+ footer.append(make('span','', 'Task · '+(r.task||'undeclared')),make('span','', 'Permission · '+(r.effect||'undeclared')+(b&&b.effect!==r.effect?' → '+(b.effect||'undeclared'):'')))
+ if(b?.effect==='irreversible'&&r.effect!==b.effect)footer.append(make('strong','bad','High risk · irreversible action'))
  if(r.to&&!applied){const btn=make('button','primary','Review repair →')
  btn.onclick=()=>{if(confirm('Approve #'+r.from+' → #'+r.to+' for export? Your files will stay unchanged.')){patch=remap(rows,patch,r.from,r.to);logEvent('Approved #'+r.from+' → #'+r.to);render()}}
  footer.append(btn)}
  item.append(line,trace,note,footer)
  if(r.options.length>1){
- const more=make('details','','');more.append(make('summary','', 'Other candidates ('+(r.options.length-1)+')'))
- more.ontoggle=()=>{if(more.open&&more.childElementCount===1)for(const o of r.options.slice(1))more.append(make('p','',o.label+' · #'+o.id+' · '+o.score+'% · '+(o.faults.join(', ')||'Compatible metadata')))}
+ const more=make('details','','');more.append(make('summary','', 'Compare candidates ('+r.options.length+')'))
+ more.ontoggle=()=>{if(more.open&&more.childElementCount===1)for(const [index,o] of r.options.entries())more.append(make('p','','Candidate '+(index+1)+' · '+o.label+' · #'+o.id+' · '+o.score+'% · '+(o.faults.join(', ')||'Compatible metadata')))}
  item.append(more)}
  if(rows.length>1&&['stable','unchanged'].includes(r.status))same.append(item)
  else list.append(item)

@@ -8,7 +8,7 @@ html=page.split('<div>\n<section id="assistant"')[0].replace('<link rel=styleshe
 html=html.replace('class="workspace"','class="workspace offline"').replace('<link rel=stylesheet href=design.css>','<style>'+style+'</style>')
 html=html.replace('href="library.html" target="_blank" rel="noopener"', 'download="NorthHall.html" href="data:text/html;base64,'+base64.b64encode(read('library.html').encode()).decode()+'"').replace('Open sample library ↗','Download sample library')
 js=read('engine.js')+'\n'+read('contracts.js').replace('function compare(', 'function compareRows(')+'\n'+read('studio.js').split('\n',1)[1].replace('rows=compare(', 'rows=compareRows(')
-app='const $='+read('app.js').split('let settingsRequested=')[0].split('const $=')[1]
+app='const $='+read('app.js').split('import {installHelp}')[0].split('const $=')[1]
 data=base64.b64encode(Path('site/core.wasm').read_bytes()).decode()
 app=app.replace("await (await fetch('./core.wasm')).arrayBuffer()","Uint8Array.from(atob('"+data+"'),c=>c.charCodeAt(0))").replace('studio(score)','const state=lab(score);if(document.createElement)studio(score)')
 js=re.sub(r'^export (?=(?:async )?function |const )','',js,flags=re.MULTILINE)
