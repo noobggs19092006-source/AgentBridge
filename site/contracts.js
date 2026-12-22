@@ -57,6 +57,8 @@ export function compare(oldList,newList,score){
  if(a.kind!==b.kind)faults.push('Control type changed')
  if(a.fields!==b.fields)faults.push('Form fields changed')
  if(a.route!==b.route)faults.push('Form destination changed')
+ if(a.behavior!==b.behavior)faults.push('Inline action handler changed')
+ if(a.unsafeDestination||b.unsafeDestination)faults.push('Unsafe destination scheme')
  if(['negative','conflicting'].includes(original)||['negative','conflicting'].includes(meaning)||(original!=='unknown'&&meaning!=='unknown'&&original!==meaning))faults.push('Action words conflict')
  if(!plain&&a.label!==b.label&&(original==='unknown'||meaning==='unknown'))faults.push('Unverified label change')
  const hint=plain&&faults.every(f=>f==='No unique target ID'||f==='No unique source ID')&&!a.disabled&&!b.disabled&&original!=='unknown'&&original===meaning
@@ -115,7 +117,13 @@ function fieldMetadata(x){
  ]):null
  return [x.name,x.type,x.required,x.disabled,x.matches?.(':disabled')||false,x.multiple,
   ...['value','min','max','pattern','step','minlength','maxlength','accept','dirname','autocomplete'].map(attr),
-  x.defaultValue??null,x.defaultChecked??null,options]
+  x.defaultValue??null,x.defaultChecked??null,options,handlers(x)]
+}
+function handlers(n){
+ return Array.from(n?.attributes||[]).filter(a=>/^on/i.test(a.name)).map(a=>[a.name,a.value]).sort((a,b)=>a[0].localeCompare(b[0]))
+}
+function unsafeDestination(value){
+ return /^(?:javascript|vbscript|data):/i.test(String(value||'').replace(/[\u0000-\u0020]/g,''))
 }
 export function snapshot(html){
  if(!html||new TextEncoder().encode(html).length>5000000)throw Error('Use a nonempty HTML file up to 5 MB.')
@@ -137,6 +145,6 @@ export function snapshot(html){
  forms.set(form,JSON.stringify(fields))
  }
  const label=(n.getAttribute('aria-label')||n.textContent||n.getAttribute('value')||n.id||'Unnamed control').trim().replace(/\s+/g,' ')
- return {id:n.id,label:label.slice(0,100),truncated:label.length>100,task:n.dataset.task||'',effect:n.dataset.effect||'',kind:JSON.stringify([n.localName,n.type,n.name,n.getAttribute('role'),n.getAttribute('value')]),disabled:!!(n.matches(':disabled,[aria-disabled=true]')||n.closest('[hidden],[inert],[aria-hidden=true]')||dupes.has(n.id)||n.hasAttribute('form')),fields:forms.get(form)||'[]',route:JSON.stringify([baseUrl,baseTarget,n.getAttribute('href'),n.getAttribute('target'),n.getAttribute('download'),n.getAttribute('ping'),form?.getAttribute('action'),form?.getAttribute('method'),n.getAttribute('formaction'),n.getAttribute('formmethod'),form?.getAttribute('enctype'),n.getAttribute('formtarget'),n.hasAttribute('formnovalidate'),form?.getAttribute('target'),form?.hasAttribute('novalidate'),n.getAttribute('formenctype')])}
+ return {id:n.id,label:label.slice(0,100),truncated:label.length>100,task:n.dataset.task||'',effect:n.dataset.effect||'',kind:JSON.stringify([n.localName,n.type,n.name,n.getAttribute('role'),n.getAttribute('value')]),disabled:!!(n.matches(':disabled,[aria-disabled=true]')||n.closest('[hidden],[inert],[aria-hidden=true]')||dupes.has(n.id)||n.hasAttribute('form')),fields:forms.get(form)||'[]',behavior:JSON.stringify([handlers(n),handlers(form)]),unsafeDestination:[baseUrl,n.getAttribute('href'),n.getAttribute('formaction'),form?.getAttribute('action')].some(unsafeDestination),route:JSON.stringify([baseUrl,baseTarget,n.getAttribute('href'),n.getAttribute('target'),n.getAttribute('download'),n.getAttribute('ping'),form?.getAttribute('action'),form?.getAttribute('method'),n.getAttribute('formaction'),n.getAttribute('formmethod'),form?.getAttribute('enctype'),n.getAttribute('formtarget'),n.hasAttribute('formnovalidate'),form?.getAttribute('target'),form?.hasAttribute('novalidate'),n.getAttribute('formenctype')])}
  })
 }

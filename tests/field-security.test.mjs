@@ -4,7 +4,7 @@ import {compare,infer,remap,snapshot,summarize} from '../site/contracts.js'
 // A small DOM adapter; browser.cjs separately exercises the real HTML parser.
 function metadata(fields,id='hold',label='Reserve book',attrs={}){
  const form={elements:fields,getAttribute:k=>({action:'/reserve',method:'post'})[k]??null,hasAttribute:()=>false}
- const button={id,textContent:label,localName:'button',type:'submit',name:'',dataset:{task:'reserve',effect:'write'},form,
+ const button={id,textContent:label,localName:'button',type:'submit',name:'',dataset:{task:'reserve',effect:'write'},form,attributes:Object.entries(attrs).map(([name,value])=>({name,value})),
   getAttribute:k=>attrs[k]??null,hasAttribute:k=>Object.hasOwn(attrs,k),matches:()=>false,closest:()=>null}
  globalThis.document={createElement:()=>({content:{querySelector:()=>null,querySelectorAll:()=>[button]}})}
  return snapshot('fixture')
@@ -48,4 +48,24 @@ test('Target or download attribute changes block a mapping',()=>{
   const rows=compare(metadata([]),metadata([],'reserve-title','Reserve title',changed),()=>100)
   assert.equal(rows[0].status,'blocked')
  }
+})
+
+test('Changed inline handlers block a mapping without exposing handler text',()=>{
+ const rows=compare(metadata([],'hold','Reserve book',{onclick:'originalAction()'}),
+ metadata([],'reserve-title','Reserve title',{onclick:'privateAction()'}),()=>100)
+ assert.equal(rows[0].status,'blocked')
+ assert(rows[0].options[0].faults.includes('Inline action handler changed'))
+ assert.doesNotMatch(JSON.stringify(summarize(rows,[])),/privateAction|originalAction/)
+})
+test('Unsafe destinations cannot grant export eligibility',()=>{
+ for(const href of ['javascript:void(0)','java\nscript:void(0)','data:text/plain,hello']){
+  const rows=compare(metadata([],'hold','Reserve book',{href}),metadata([],'reserve-title','Reserve title',{href}),()=>100)
+  assert.equal(rows[0].status,'blocked')
+  assert(rows[0].options[0].faults.includes('Unsafe destination scheme'))
+ }
+})
+test('Field event handler changes require review',()=>{
+ const a=input({}, {attributes:[{name:'onchange',value:'old()'}]})
+ const b=input({}, {attributes:[{name:'onchange',value:'new()'}]})
+ assert.equal(compareFields([a],[b])[0].status,'blocked')
 })

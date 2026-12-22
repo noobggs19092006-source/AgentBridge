@@ -28,3 +28,26 @@ Chromium executable is missing, so the expanded Playwright suite still needs a
 browser run. The external Cognizant reference checkout is not available here.
 The static inspection cannot prove the behavior of arbitrary JavaScript or backend
 code. It cannot guarantee the safety of a repair. A human must review it.
+
+## Follow-up release review
+
+- Added four responsive dashboard result counts. The counts distinguish unchanged
+  controls, available reviews, controls that need attention, and approvals.
+  The blue/cyan glass uses tint layers without new blur passes.
+- Reject changed inline event handlers and unsafe destination schemes. Compare
+  field handlers as well. The summary does not expose handler text.
+- 84 automated tests passed, plus seven demo cases, simulated controls and 120
+  synthetic metadata cases. The additional tests cover counters, handlers and
+  unsafe destinations.
+- The original Cognizant network builder at reference commit
+  59efd7299d35fc4b49153d3c8436178a2c523254 passed its --check. Six generated
+  discovery files match. It reports a non-fatal CRUSE warning.
+- The official conformance checker could not start: the execution environment
+  rejects Node's networkInterfaces operation. The security guard remains intact.
+- Chromium's launcher exists, but its executable is missing. The new visual
+  layout still requires a browser test. No live provider call was made.
+- Cloudflare required a new login. The public deployment still requires the
+  corrected release. No repository access was granted to external review tools.
+
+These tests do not establish overall security or identical behavior. Inline
+handlers alone cannot describe arbitrary scripts, server behavior, or all DOM state.

@@ -84,3 +84,16 @@ test('Restaurant accepts a rename and hotel blocks a permission change',()=>{
  for(let i=0;i<30;i++)select('Hotel · payment change')
  assert.equal(e.timeline.children.length,25)
 })
+
+test('Audit counters reflect proposals, approval and blocked states',()=>{
+ select('Renamed control')
+ const counts=()=>e.auditMetrics.children.map(n=>n.children[1].textContent)
+ assert.deepEqual(counts(),['0','1','0','0'])
+ globalThis.confirm=()=>true
+ review().onclick()
+ assert.deepEqual(counts(),['0','0','0','1'])
+ select('Hotel · payment change')
+ assert.deepEqual(counts(),['0','0','1','0'])
+ select('custom')
+ assert.equal(e.auditMetrics.hidden,true)
+})

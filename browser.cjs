@@ -47,6 +47,7 @@ async function check(){
    if(label.startsWith('Hotel'))assert.equal(await p.locator('#changes article button').count(),0)
  }
  await p.selectOption('#example',{label:'Renamed control'})
+ assert.deepEqual(await p.locator('#auditMetrics strong').allTextContents(),['0','1','0','0'])
  const glassSupported=await p.evaluate(()=>CSS.supports('appearance','base-select')&&CSS.supports('selector(::picker(select))'))
  if(glassSupported){
    const select=p.locator('#example')

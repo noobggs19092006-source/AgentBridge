@@ -28,7 +28,7 @@ export function studio(score){
  <label>Updated HTML<input id="newFile" type="file" accept=".htm,.html"><textarea id="newHtml" aria-label="Updated source" spellcheck="false"></textarea></label></div>
  <nav><small>Up to 5 MB · 1,500 controls per file · Scripts stay inactive</small><button class="primary" id="analyze">Compare versions</button></nav></section>
  <details class="tour"><summary>Try the demo in three steps</summary><ol><li>Choose Renamed control. Compare the old and new IDs.</li><li>Review the repair and export the map. Import it in the sample library.</li><li>Choose Hotel · payment change. Check why AgentBridge blocks the payment.</li></ol></details>
- <p role="status" id="summary"></p><div id="changes"></div>
+ <p role="status" id="summary"></p><div id="auditMetrics" class="audit-metrics" aria-label="Audit results" hidden></div><div id="changes"></div>
  <nav class="tools"><button id="auditFile">Save audit</button><div><button id="undo">Undo approval</button> <button class="primary" id="patch">Export mapping ↓</button></div></nav>
  <details><summary>Repair history · <span id="eventCount">0</span></summary>
  <ol id="timeline" aria-live="polite"></ol><small>Last 25 events in this tab. Source files stay unchanged.</small></details>
@@ -46,13 +46,15 @@ export function studio(score){
  const visible=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{
   for(const entry of entries)entry.target.toggleAttribute('data-wire-paused',!entry.isIntersecting)
  },{rootMargin:'120px'}):null
- function clear(){page=0;if(patch.length)logEvent("Source change cleared "+patch.length+" approvals");visible?.disconnect();panel.audit=null;rows=[];patch=[];el('changes').replaceChildren();el('summary').textContent='Compare both versions to inspect the changes.';el('undo').disabled=el('patch').disabled=el('auditFile').disabled=true}
+ function clear(){page=0;if(patch.length)logEvent("Source change cleared "+patch.length+" approvals");visible?.disconnect();panel.audit=null;rows=[];patch=[];el('changes').replaceChildren();el('auditMetrics').hidden=true;el('summary').textContent='Compare both versions to inspect the changes.';el('undo').disabled=el('patch').disabled=el('auditFile').disabled=true}
  function make(tag,cls,value){const n=document.createElement(tag);n.className=cls;n.textContent=value;return n}
  function side(name,id,label,cls){
  const n=make('div',cls,'');n.append(make('small','',name),make('strong','',id?'#'+id:'No ID'),make('span','',label));return n}
  function render(){
  const audit=panel.audit=summarize(rows,patch)
  el('summary').textContent=rows.length?rows.length+' original control'+(rows.length===1?'':'s')+'   /   '+((audit.stable||0)+(audit.unchanged||0))+' unchanged   /   '+patch.length+' approved':'No controls in the original HTML. Try a form, button or link.'
+ const metrics=el('auditMetrics');metrics.hidden=!rows.length
+ metrics.replaceChildren(...[["Unchanged",(audit.stable||0)+(audit.unchanged||0),'stable'],["Review available",Math.max(0,(audit.proposed||0)-patch.length),'proposed'],["Needs attention",(audit.blocked||0)+(audit.ambiguous||0)+(audit.review||0)+(audit.suggestion||0),'blocked'],["Approved",patch.length,'accepted']].map(([name,count,kind])=>{const card=make('div','metric '+kind,'');card.append(make('span','',name),make('strong','',String(count)));return card}))
  el('undo').disabled=el('patch').disabled=!patch.length;el('auditFile').disabled=!rows.length
  const list=el('changes');visible?.disconnect();list.replaceChildren()
  const same=make('details','unchangedGroup','')
