@@ -1,6 +1,14 @@
 import {compare,remap,snapshot,summarize} from './contracts.js'
 const sampleSource='<form action="/reserve" method="post" id="desk"><label>Book <select required name="bookId"><option value="bk1">The Data Atlas</option><option value="bk2">Practical Robotics</option><option value="bk3">Learning Rust</option></select></label><button id="hold" data-task="reserve" data-effect="write">Reserve book</button><output id="receipt" role="status"></output></form>'
 const next=sampleSource.replace('id="hold"','id="reserve-title"').replace('Reserve book','Reserve title')
+const venues={
+ 'Restaurant · table request':['tables','guests','request-table','find-table','Search tables','Find a table','availability','read'],
+ 'Hotel · payment change':['rooms','room','book-room','pay-now','Book room','Pay now','booking','irreversible']
+}
+function venue([route,field,oldId,newId,before,after,task,effect],updated){
+ const permission=updated?effect:route==='rooms'?'write':'read'
+ return `<form action="/${route}" method="post"><input name="${field}" required><button id="${updated?newId:oldId}" data-task="${task}" data-effect="${permission}">${updated?after:before}</button></form>`
+}
 const examples={
  'Renamed control':next,
  'Plain HTML':'<form action="/catalog"><button id="lookup">Search catalog</button></form>',
@@ -8,7 +16,8 @@ const examples={
  'Input change':next.replace('bookId','copyId'),
  'Two candidates':next+next.replace('reserve-title','second').replace('desk','desk2').replace('receipt','receipt2'),
  'Permission change':next.replace('write','irreversible'),
- 'Removed control':'<p>Service closed</p>'}
+ 'Removed control':'<p>Service closed</p>',
+ ...Object.fromEntries(Object.entries(venues).map(([key,v])=>[key,venue(v,true)]))}
 export function studio(score){
  const el=id=>document.getElementById(id)
  const panel=el('studio')
@@ -20,13 +29,22 @@ export function studio(score){
  <nav><small>Up to 500 KB per file · Scripts stay inactive</small><button class="primary" id="analyze">Compare versions</button></nav></section>
  <p role="status" id="summary"></p><div id="changes"></div>
  <nav class="tools"><button id="auditFile">Save audit</button><div><button id="undo">Undo approval</button> <button class="primary" id="patch">Export mapping ↓</button></div></nav>
+ <details><summary>Repair history · <span id="eventCount">0</span></summary>
+ <ol id="timeline" aria-live="polite"></ol><small>Last 25 events in this tab. Source files stay unchanged.</small></details>
  <details><summary>What qualifies for a repair?</summary><p>Each control needs a unique ID. The task, permission, form fields and destination must match. Add data-task and data-effect to declare the task and permission. Use read, write or irreversible. A label match alone cannot prove behavior. Only the sample library can import this format directly.</p></details>`
+ const events=[]
+ function logEvent(message){
+  events.unshift({time:new Date().toISOString(),scenario:el('example').value,message})
+  events.length=Math.min(events.length,25)
+  el('eventCount').textContent=String(events.length)
+  el('timeline').replaceChildren(...events.map(e=>make('li','',e.time.slice(11,19)+' UTC · '+e.scenario+' · '+e.message)))
+ }
  let rows=[],patch=[],generation=0
  // Only links in or near the viewport need to animate.
  const visible=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{
   for(const entry of entries)entry.target.toggleAttribute('data-wire-paused',!entry.isIntersecting)
  },{rootMargin:'120px'}):null
- function clear(){visible?.disconnect();panel.audit=null;rows=[];patch=[];el('changes').replaceChildren();el('summary').textContent='Compare both versions to inspect the changes.';el('undo').disabled=el('patch').disabled=el('auditFile').disabled=true}
+ function clear(){if(patch.length)logEvent("Source change cleared "+patch.length+" approvals");visible?.disconnect();panel.audit=null;rows=[];patch=[];el('changes').replaceChildren();el('summary').textContent='Compare both versions to inspect the changes.';el('undo').disabled=el('patch').disabled=el('auditFile').disabled=true}
  function make(tag,cls,value){const n=document.createElement(tag);n.className=cls;n.textContent=value;return n}
  function side(name,id,label,cls){
  const n=make('div',cls,'');n.append(make('small','',name),make('strong','',id?'#'+id:'No ID'),make('span','',label));return n}
@@ -71,7 +89,7 @@ export function studio(score){
  const footer=make('nav','evidence','')
  footer.append(make('span','', 'Task · '+(r.task||'undeclared')),make('span','', 'Permission · '+(r.effect||'undeclared')))
  if(r.to&&!applied){const btn=make('button','primary','Review repair →')
- btn.onclick=()=>{if(confirm('Approve #'+r.from+' → #'+r.to+' for export? Your files will stay unchanged.')){patch=remap(rows,patch,r.from,r.to);render()}}
+ btn.onclick=()=>{if(confirm('Approve #'+r.from+' → #'+r.to+' for export? Your files will stay unchanged.')){patch=remap(rows,patch,r.from,r.to);logEvent('Approved #'+r.from+' → #'+r.to);render()}}
  footer.append(btn)}
  item.append(line,trace,note,footer)
  if(r.options.length>1){
@@ -84,7 +102,7 @@ export function studio(score){
  })
  if(count&&rows.length>1)list.append(same)
  }
- function run(){clear();try{rows=compare(snapshot(el('oldHtml').value),snapshot(el('newHtml').value),score);render()}catch(e){el('summary').textContent=e.message}}
+ function run(){clear();try{rows=compare(snapshot(el('oldHtml').value),snapshot(el('newHtml').value),score);render();logEvent(rows.length+' controls · '+(panel.audit.proposed||0)+' proposed · '+(panel.audit.blocked||0)+' blocked')}catch(e){el('summary').textContent=e.message}}
  function toggle(open){el('sources').hidden=!open;el('editSource').setAttribute('aria-expanded',String(open));el('editSource').textContent=open?'Hide source':'Import or edit HTML'}
  el('editSource').onclick=()=>toggle(el('sources').hidden)
  for(const k in examples)el('example').add(new Option(k,k))
@@ -92,7 +110,7 @@ export function studio(score){
  el('example').onchange=()=>{generation++;for(const side of ['old','new'])el(side+'File').value=''
  const choice=el('example').value
  if(choice==='custom'){el('oldHtml').value=el('newHtml').value='';clear();toggle(true);return}
- el('oldHtml').value=choice==='Plain HTML'?'<form action="/catalog"><button id="find">Find books</button></form>':sampleSource
+ el('oldHtml').value=venues[choice]?venue(venues[choice],false):choice==='Plain HTML'?'<form action="/catalog"><button id="find">Find books</button></form>':sampleSource
  el('newHtml').value=examples[choice];run()}
  for(const side of ['old','new']){
  const box=el(side+'Html'),file=el(side+'File')
@@ -101,7 +119,7 @@ export function studio(score){
  if(f.size>500000){el('summary').textContent='File exceeds 500 KB.';return}
  try{const html=await f.text();if(token===generation&&file.files[0]===f){box.value=html;clear()}}catch{el('summary').textContent='Cannot read file.'}}}
  function save(name,object){const a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(new Blob([JSON.stringify(object,null,2)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
- el('analyze').onclick=run;el('undo').onclick=()=>{patch.pop();render()}
+ el('analyze').onclick=run;el('undo').onclick=()=>{const last=patch.pop();if(last)logEvent('Undid #'+last.from+' → #'+last.to);render()}
  el('patch').onclick=()=>save('agentbridge-mapping.json',{format:'agentbridge-id-map/v1',changes:patch})
  el('auditFile').onclick=()=>save('agentbridge-audit.json',{summary:panel.audit,changes:patch,controls:rows.map(r=>({id:r.from,status:r.status,target:r.to}))})
  el('example').onchange()

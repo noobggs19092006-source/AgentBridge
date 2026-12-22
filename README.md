@@ -1,4 +1,4 @@
-# AgentBridge · v0.7
+# AgentBridge · v0.8
 A browser tool for review of broken HTML control IDs. Rust WebAssembly ranks labels. Explicit contract checks decide which ID changes qualify for review. No login or provider key is necessary for local comparisons.
 
 ## Try the repair
@@ -31,7 +31,7 @@ Rebuild with bash build.sh and python3 offline.py from the project root. The bro
 
 - Run `node --test tests/*.test.mjs` for the contract, interface and agent tests. The interface tests use a simulated document. The agent test uses the Cognizant runtime with a scripted model. It checks for unexpected network requests and changes to the library.
 - Run `python3 tests/snapshots.py` with Beautiful Soup 4 and the reference clone. This test reads 37 controls across three sample pages. It checks unchanged controls and changes to destinations. It also checks the North Hall contract.
-- Run `bash verify.sh` for the browser tests and the official local checks. The browser tests check three screen widths, the JSON file, the import and the rollback.
+- Run `bash verify.sh` for the browser tests and the official local checks. The browser tests check four screen widths, the JSON file, the import and the rollback.
 - Use the official provider selector for a separate live test. Use a visitor key only in the provider panel. The offline file omits the agent.
 - The agent exposes one local read action. It shares no actions across sites. The optional CRUSE interface stays off.
 
@@ -59,3 +59,10 @@ The dashboard starts in dark mode. Select Light mode to change the theme. The br
 The dashboard uses continuous animation for proposed links. The animation stops for blocked cases and follows the reduced-motion setting. On browsers with customizable native selects, the scenario and book pickers use the same glass palette. Older browsers keep their native menu. The sample library has a separate dark/light switch. It inherits the dashboard theme until the visitor chooses a library theme.
 
 The normal dashboard uses static glass reflections and limits backdrop blur to open menus. It pauses proposed-link animations outside the viewport. Add `?fps=1` to the page URL to see the approximate frame callback rate and the longest frame gap in each sample. The number depends on the display, browser and active workload. It is not a GPU benchmark. The hosted UI test checks the agent card and detail window in both themes.
+
+## Review version 0.8
+- Open Repair tests. Follow the three steps above the checks. Only the simulated library runs a trial.
+- Choose Restaurant in the inspector to compare table search buttons. Choose Hotel to see a payment permission change. Both examples use small HTML samples. Neither sends a request.
+- Open Repair history to view the last 25 events in this tab. Reload the tab to clear the history. Undo removes a pending approval. It does not change a file that you exported earlier.
+- The hosted browser test saves three screenshots and a scroll report under releases/review. The report measures frame callbacks over a three-second scroll at 1280 × 600. The 95th percentile indicates the gap that 95 percent of the samples did not exceed. Compare runs on the same device. Use ?fps=1 for a separate check on your display.
+- See SUBMISSION.md for the demo script and review checklist.

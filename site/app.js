@@ -60,6 +60,14 @@ for(const k of Object.keys(cases))$('version').add(new Option(k,k))
 for(const [i,k] of books.entries())$('book').add(new Option(k,i))
 function render(msg=''){
  const s=state.inspect()
+ const step=s.held.length?3:s.ok?2:s.ready?1:0
+ $('stage').textContent=['Repair blocked','1 / 3 · Review the trial','2 / 3 · Test a reservation','3 / 3 · Reservation complete'][step]
+ $('hint').textContent=[
+  'No safe repair. Select Renamed function to try the full demo.',
+  'Compare the candidates. Select Review repair to check the proposed change.',
+  'Select a book. Use Reserve to test the current function.',
+  'Try the same book again to check duplicate protection. Reset scenario clears the demo.'
+ ][step]
  $('version').value=s.scenario
  $('progress').value=Object.values(s.checks).filter(Boolean).length
  $('score').textContent=Object.values(s.checks).filter(Boolean).length+' / 5 passed'

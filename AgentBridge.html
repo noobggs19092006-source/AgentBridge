@@ -286,6 +286,24 @@ button,input,select,textarea,.picker select,.evidence span,header a[aria-current
 #agent-app .ns-anode.active{border-color:var(--mint)}
 #agent-app .ns-w-choice:disabled:hover{background:var(--agent-card)}
 #agent-app .ns-consent-sub{color:#6c502b}
+
+.walk,#studio details:has(#timeline)[open]{
+ padding:16px 20px;border:1px solid var(--line);border-radius:16px;
+ background:linear-gradient(105deg,rgba(0,174,244,.14),rgba(50,110,200,.04));margin:16px 0
+}
+.walk strong{display:block;margin-bottom:4px}
+.walk span,#timeline{font-size:.92rem;line-height:1.55}
+#timeline{max-height:16rem;overflow:auto;overflow-wrap:anywhere;padding-left:1.6rem}
+#timeline li{padding:8px 4px;border-bottom:1px solid var(--line)}
+#timeline li::marker{color:var(--ink)}
+#agent-app .ns-anode .ns-aname{font-size:16px;color:var(--ink);line-height:1.5}
+#agent-app .ns-anode .ns-arole,#agent-app .ns-anode .ns-aaddr,
+#agent-app .ns-agents h3,#agent-app .ns-modal-card h5{font-size:14px;line-height:1.5}
+#agent-app .ns-modal-card :is(pre,.ns-mrole,.ns-mact){font-size:16px;line-height:1.6}
+#agent-app .ns-modal-card{overflow:auto;overscroll-behavior:contain}
+#studio .picker label{max-width:100%;min-width:0}
+#example{max-width:100%}
+@media(max-width:560px){#example{display:block;margin:6px 0 0}}
 </style>
 <header><strong><svg aria-hidden="true" width="40" height="36" viewBox="0 0 40 36" fill="none" stroke-width="4"><path stroke="#438bff" d="M2 28 13 8q3-5 6 0l11 20"/><path stroke="#00d4ff" d="M10 28 21 8q3-5 6 0l11 20"/></svg>AgentBridge</strong>
 <nav aria-label="Workspace"><a href="#studio">Inspector</a><a href="#lab">Repair tests</a></nav><a download="NorthHall.html" href="data:text/html;base64,PCFkb2N0eXBlIGh0bWw+PGh0bWwgbGFuZz1lbj48bWV0YSBjaGFyc2V0PXV0Zi04PjxtZXRhIG5hbWU9dmlld3BvcnQgY29udGVudD0id2lkdGg9ZGV2aWNlLXdpZHRoLGluaXRpYWwtc2NhbGU9MSI+PHRpdGxlPk5vcnRoIEhhbGwgwrcgTGlicmFyeTwvdGl0bGU+CjxzdHlsZT5ib2R5e21heC13aWR0aDo3NjBweDtwYWRkaW5nOjV2dzttYXJnaW46YXV0bztiYWNrZ3JvdW5kOiNmNGYyZTk7Y29sb3I6IzE0M2UzNDtmb250OjE3cHgvMS42IHN5c3RlbS11aX1oMXtmb250OmNsYW1wKDQwcHgsN3Z3LDcycHgpIEdlb3JnaWE7bWFyZ2luOjM2cHggMCAxMHB4fXNlY3Rpb24sZm9ybXtwYWRkaW5nOjI0cHg7YmFja2dyb3VuZDp3aGl0ZTttYXJnaW46MjBweCAwO2JvcmRlci1yYWRpdXM6MTZweH1idXR0b24saW5wdXQsc2VsZWN0e3BhZGRpbmc6MTJweDtmb250OmluaGVyaXQ7bWF4LXdpZHRoOjEwMCU7Ym94LXNpemluZzpib3JkZXItYm94O2JvcmRlcjoxcHggc29saWQgI2FiYzFiYjtib3JkZXItcmFkaXVzOjlweDttYXJnaW46NXB4IDB9YnV0dG9ue2JhY2tncm91bmQ6IzE2NDgzYztjb2xvcjp3aGl0ZTtjdXJzb3I6cG9pbnRlcn1vdXRwdXR7ZGlzcGxheTpibG9jaztmb250LXdlaWdodDpib2xkfWF7Y29sb3I6aW5oZXJpdH1zbWFsbHtkaXNwbGF5OmJsb2NrfQo6cm9vdFtkYXRhLXRoZW1lPSJkYXJrIl17Y29sb3Itc2NoZW1lOmRhcms7YmFja2dyb3VuZDojMGYxODE3fQo6cm9vdFtkYXRhLXRoZW1lPSJkYXJrIl0gYm9keXtiYWNrZ3JvdW5kOiMwZjE4MTc7Y29sb3I6I2UwZWZlOX0KOnJvb3RbZGF0YS10aGVtZT0iZGFyayJdIHNlY3Rpb24sOnJvb3RbZGF0YS10aGVtZT0iZGFyayJdIGZvcm17YmFja2dyb3VuZDojMWEyOTI2O2JvcmRlcjoxcHggc29saWQgIzM1NGM0NX0KOnJvb3RbZGF0YS10aGVtZT0iZGFyayJdIGJ1dHRvbntiYWNrZ3JvdW5kOiMyMTU5NGI7Ym9yZGVyLWNvbG9yOiM0NDdiNmR9Cjpyb290W2RhdGEtdGhlbWU9ImRhcmsiXSBpbnB1dCw6cm9vdFtkYXRhLXRoZW1lPSJkYXJrIl0gc2VsZWN0e2JhY2tncm91bmQ6IzE0MjMxZjtjb2xvcjojZTBlZmU5O2JvcmRlci1jb2xvcjojNTQ3MzZhfQo6cm9vdFtkYXRhLXRoZW1lPSJkYXJrIl0gaW5wdXQ6OmZpbGUtc2VsZWN0b3ItYnV0dG9ue2NvbG9yOiNlMGVmZTk7YmFja2dyb3VuZDojMjk0YzQyO2JvcmRlcjoxcHggc29saWQgIzU0NzM2YTtib3JkZXItcmFkaXVzOjVweDtwYWRkaW5nOjRweCA4cHh9Ci50aGVtZS1iYXJ7ZGlzcGxheTpmbGV4O2p1c3RpZnktY29udGVudDpzcGFjZS1iZXR3ZWVuO2FsaWduLWl0ZW1zOmNlbnRlcjtmbGV4LXdyYXA6d3JhcDtnYXA6MTJweH0KI2xpYnJhcnktdGhlbWV7Zm9udC1zaXplOjE0cHg7cGFkZGluZzo4cHggMTNweH0KOmZvY3VzLXZpc2libGV7b3V0bGluZTozcHggc29saWQgIzYzYTg5YjtvdXRsaW5lLW9mZnNldDozcHh9Cjwvc3R5bGU+CjxkaXYgY2xhc3M9InRoZW1lLWJhciI+PGEgaHJlZj0iLi8iPuKGkCBBZ2VudEJyaWRnZTwvYT48YnV0dG9uIGlkPSJsaWJyYXJ5LXRoZW1lIiB0eXBlPSJidXR0b24iPkxpZ2h0IG1vZGU8L2J1dHRvbj48L2Rpdj48aDE+Tm9ydGggSGFsbCBMaWJyYXJ5PC9oMT5TYW1wbGUgd2Vic2l0ZSDCtyBMb2NhbCByZXNlcnZhdGlvbnMgb25seQo8Zm9ybSBhY3Rpb249Ii9yZXNlcnZlIiBtZXRob2Q9InBvc3QiIGlkPSJkZXNrIj4KPGxhYmVsPkJvb2sgPHNlbGVjdCByZXF1aXJlZCBuYW1lPSJib29rSWQiPjxvcHRpb24gdmFsdWU9ImJrMSI+VGhlIERhdGEgQXRsYXM8L29wdGlvbj48b3B0aW9uIHZhbHVlPSJiazIiPlByYWN0aWNhbCBSb2JvdGljczwvb3B0aW9uPjxvcHRpb24gdmFsdWU9ImJrMyI+TGVhcm5pbmcgUnVzdDwvb3B0aW9uPjwvc2VsZWN0PjwvbGFiZWw+CjxidXR0b24gaWQ9InJlc2VydmUtdGl0bGUiIGRhdGEtdGFzaz0icmVzZXJ2ZSIgZGF0YS1lZmZlY3Q9IndyaXRlIj5SZXNlcnZlIHRpdGxlPC9idXR0b24+CjxvdXRwdXQgaWQ9InJlY2VpcHQiIHJvbGU9InN0YXR1cyI+PC9vdXRwdXQ+PC9mb3JtPgo8c2VjdGlvbj48c3Ryb25nPkludGVncmF0aW9uIHRlc3Q8L3N0cm9uZz48cD5UaGUgb2xkIGludGVncmF0aW9uIGV4cGVjdHMgI2hvbGQuIFRyeSBpdCBmaXJzdC4gSW1wb3J0IHRoZSBtYXAgZnJvbSB0aGUgcmVuYW1lZCBjb250cm9sIGV4YW1wbGUgYW5kIHJldHJ5LjwvcD4KPGxhYmVsPkFwcHJvdmVkIEpTT04gbWFwIDxpbnB1dCB0eXBlPWZpbGUgaWQ9Im1hcCIgYWNjZXB0PSIuanNvbiI+PC9sYWJlbD4KPHAgaWQ9InN0YXR1cyI+PC9wPjxidXR0b24gaWQ9ImF0dGVtcHQiPlRyeSBpbnRlZ3JhdGlvbjwvYnV0dG9uPiA8YnV0dG9uIGlkPSJyb2xsYmFjayI+UmVzdG9yZSBvcmlnaW5hbCBJRDwvYnV0dG9uPgo8c21hbGw+UmVsb2FkIHRvIGNsZWFyIHJlc2VydmF0aW9ucy4gVGhpcyBicm93c2VyIHJldGFpbnMgdGhlIGFwcHJvdmVkIG1hcCBpZiBsb2NhbCBzdG9yYWdlIHBlcm1pdHMgaXQuPC9zbWFsbD48L3NlY3Rpb24+CjxzY3JpcHQ+CmNvbnN0IGdldD1pZD0+ZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoaWQpLGtleT0nbm9ydGgtaGFsbC1tYXAtMScscmVjb3Jkcz1uZXcgU2V0KCkKY29uc3QgdGhlbWVLZXk9J25vcnRoLWhhbGwudGhlbWUnCmxldCBsaWdodD1mYWxzZQp0cnl7bGlnaHQ9KGxvY2FsU3RvcmFnZS5nZXRJdGVtKHRoZW1lS2V5KXx8bG9jYWxTdG9yYWdlLmdldEl0ZW0oJ2FnZW50YnJpZGdlLnRoZW1lJykpPT09J2xpZ2h0J31jYXRjaHt9CmZ1bmN0aW9uIGFwcGx5VGhlbWUoKXsKIGRvY3VtZW50LmRvY3VtZW50RWxlbWVudC5kYXRhc2V0LnRoZW1lPWxpZ2h0PydsaWdodCc6J2RhcmsnCiBnZXQoJ2xpYnJhcnktdGhlbWUnKS50ZXh0Q29udGVudD1saWdodD8nRGFyayBtb2RlJzonTGlnaHQgbW9kZScKfQphcHBseVRoZW1lKCkKZ2V0KCdsaWJyYXJ5LXRoZW1lJykub25jbGljaz0oKT0+ewogbGlnaHQ9IWxpZ2h0O2FwcGx5VGhlbWUoKQogdHJ5e2xvY2FsU3RvcmFnZS5zZXRJdGVtKHRoZW1lS2V5LGxpZ2h0PydsaWdodCc6J2RhcmsnKX1jYXRjaHt9Cn0KbGV0IHRhcmdldD0naG9sZCcKZnVuY3Rpb24gc2V0VGFyZ2V0KGlkKXt0YXJnZXQ9aWQ7Z2V0KCdzdGF0dXMnKS50ZXh0Q29udGVudD0nSW50ZWdyYXRpb24gdGFyZ2V0OiAjJytpZDtnZXQoJ3JlY2VpcHQnKS50ZXh0Q29udGVudD0nJzt0cnl7bG9jYWxTdG9yYWdlLnNldEl0ZW0oa2V5LGlkKX1jYXRjaHt9fQp0cnl7aWYobG9jYWxTdG9yYWdlLmdldEl0ZW0oa2V5KT09PSdyZXNlcnZlLXRpdGxlJyl0YXJnZXQ9J3Jlc2VydmUtdGl0bGUnfWNhdGNoe30Kc2V0VGFyZ2V0KHRhcmdldCkKZ2V0KCdkZXNrJykub25zdWJtaXQ9ZT0+e2UucHJldmVudERlZmF1bHQoKTtjb25zdCBiPWUudGFyZ2V0LmVsZW1lbnRzLmJvb2tJZCxib29rPWIuc2VsZWN0ZWRPcHRpb25zWzBdLnRleHQKaWYocmVjb3Jkcy5oYXMoYi52YWx1ZSkpe2dldCgncmVjZWlwdCcpLnRleHRDb250ZW50PSdBbHJlYWR5IHJlc2VydmVkOiAnK2Jvb2s7cmV0dXJufQppZighY29uZmlybSgnUmVzZXJ2ZSAnK2Jvb2srJyBpbiB0aGlzIGRlbW8/Jykpe2dldCgncmVjZWlwdCcpLnRleHRDb250ZW50PSdDYW5jZWxsZWQnO3JldHVybn0KcmVjb3Jkcy5hZGQoYi52YWx1ZSk7Z2V0KCdyZWNlaXB0JykudGV4dENvbnRlbnQ9J1Jlc2VydmVkOiAnK2Jvb2srJyDCtyAnK2IudmFsdWV9CmdldCgnYXR0ZW1wdCcpLm9uY2xpY2s9KCk9Pntjb25zdCBuPWdldCh0YXJnZXQpO2lmKCFufHxuLmRhdGFzZXQudGFzayE9PSdyZXNlcnZlJ3x8bi5kYXRhc2V0LmVmZmVjdCE9PSd3cml0ZSd8fG4uZm9ybSE9PWdldCgnZGVzaycpKXtnZXQoJ3JlY2VpcHQnKS50ZXh0Q29udGVudD0nQWN0aW9uIHVuYXZhaWxhYmxlOiAjJyt0YXJnZXQ7cmV0dXJufW4uY2xpY2soKX0KZ2V0KCdyb2xsYmFjaycpLm9uY2xpY2s9KCk9PnNldFRhcmdldCgnaG9sZCcpCmdldCgnbWFwJykub25jaGFuZ2U9YXN5bmMgZT0+e2NvbnN0IGY9ZS50YXJnZXQuZmlsZXNbMF07ZS50YXJnZXQudmFsdWU9Jyc7aWYoIWYpcmV0dXJuO3RyeXsKaWYoZi5zaXplPjQwOTYpdGhyb3cgRXJyb3IoKQpjb25zdCBtPUpTT04ucGFyc2UoYXdhaXQgZi50ZXh0KCkpCmlmKG0uZm9ybWF0IT09J2FnZW50YnJpZGdlLWlkLW1hcC92MSd8fCFBcnJheS5pc0FycmF5KG0uY2hhbmdlcyl8fG0uY2hhbmdlcy5sZW5ndGghPT0xfHxtLmNoYW5nZXNbMF0uZnJvbSE9PSdob2xkJ3x8bS5jaGFuZ2VzWzBdLnRvIT09J3Jlc2VydmUtdGl0bGUnKXRocm93IEVycm9yKCkKaWYoY29uZmlybSgnUmVwbGFjZSAjaG9sZCB3aXRoICNyZXNlcnZlLXRpdGxlIGluIHRoZSBsaWJyYXJ5PycpKXNldFRhcmdldCgncmVzZXJ2ZS10aXRsZScpCn1jYXRjaHtnZXQoJ3JlY2VpcHQnKS50ZXh0Q29udGVudD0nSW52YWxpZCBsaWJyYXJ5IG1hcHBpbmcuIE5vIGNoYW5nZS4nfX0KPC9zY3JpcHQ+PC9odG1sPgo=">Download sample library</a><button id=theme type=button>Light mode</button></header>
@@ -293,6 +311,7 @@ button,input,select,textarea,.picker select,.evidence span,header a[aria-current
 <section id="studio" aria-label="Website inspector"></section>
 <section id="lab"><nav><h2>North Hall Library</h2><button id=download>Export test report ↓</button></nav><p>Choose a website change. Check the proposed repair before you try a reservation.</p>
 <nav><label>Website version　<select id=version></select></label><button id=reset>Reset scenario</button></nav>
+<section class="walk" aria-label="Reservation demo"><strong id="stage" role="status"></strong><span id="hint"></span></section>
 <main><article><small>CURRENT ACTION</small><div id=score></div><meter id=progress min=0 max=5 aria-label="Current checks passed"></meter><p id=bind></p><div id=tests></div></article>
 <article><small>PROPOSED ACTION</small><h2 id=reason></h2><div id=candidates></div><p id=proposal></p><button class=primary id=approve>Review repair</button></article>
 <article><h2>Test a reservation</h2><select aria-label=Book id=book></select> <button id=reserve>Reserve</button><p id=records></p><small>Demo only · This page keeps the records in memory.</small></article>
@@ -446,6 +465,14 @@ function snapshot(html){
 
 const sampleSource='<form action="/reserve" method="post" id="desk"><label>Book <select required name="bookId"><option value="bk1">The Data Atlas</option><option value="bk2">Practical Robotics</option><option value="bk3">Learning Rust</option></select></label><button id="hold" data-task="reserve" data-effect="write">Reserve book</button><output id="receipt" role="status"></output></form>'
 const next=sampleSource.replace('id="hold"','id="reserve-title"').replace('Reserve book','Reserve title')
+const venues={
+ 'Restaurant · table request':['tables','guests','request-table','find-table','Search tables','Find a table','availability','read'],
+ 'Hotel · payment change':['rooms','room','book-room','pay-now','Book room','Pay now','booking','irreversible']
+}
+function venue([route,field,oldId,newId,before,after,task,effect],updated){
+ const permission=updated?effect:route==='rooms'?'write':'read'
+ return `<form action="/${route}" method="post"><input name="${field}" required><button id="${updated?newId:oldId}" data-task="${task}" data-effect="${permission}">${updated?after:before}</button></form>`
+}
 const examples={
  'Renamed control':next,
  'Plain HTML':'<form action="/catalog"><button id="lookup">Search catalog</button></form>',
@@ -453,7 +480,8 @@ const examples={
  'Input change':next.replace('bookId','copyId'),
  'Two candidates':next+next.replace('reserve-title','second').replace('desk','desk2').replace('receipt','receipt2'),
  'Permission change':next.replace('write','irreversible'),
- 'Removed control':'<p>Service closed</p>'}
+ 'Removed control':'<p>Service closed</p>',
+ ...Object.fromEntries(Object.entries(venues).map(([key,v])=>[key,venue(v,true)]))}
 function studio(score){
  const el=id=>document.getElementById(id)
  const panel=el('studio')
@@ -465,13 +493,22 @@ function studio(score){
  <nav><small>Up to 500 KB per file · Scripts stay inactive</small><button class="primary" id="analyze">Compare versions</button></nav></section>
  <p role="status" id="summary"></p><div id="changes"></div>
  <nav class="tools"><button id="auditFile">Save audit</button><div><button id="undo">Undo approval</button> <button class="primary" id="patch">Export mapping ↓</button></div></nav>
+ <details><summary>Repair history · <span id="eventCount">0</span></summary>
+ <ol id="timeline" aria-live="polite"></ol><small>Last 25 events in this tab. Source files stay unchanged.</small></details>
  <details><summary>What qualifies for a repair?</summary><p>Each control needs a unique ID. The task, permission, form fields and destination must match. Add data-task and data-effect to declare the task and permission. Use read, write or irreversible. A label match alone cannot prove behavior. Only the sample library can import this format directly.</p></details>`
+ const events=[]
+ function logEvent(message){
+  events.unshift({time:new Date().toISOString(),scenario:el('example').value,message})
+  events.length=Math.min(events.length,25)
+  el('eventCount').textContent=String(events.length)
+  el('timeline').replaceChildren(...events.map(e=>make('li','',e.time.slice(11,19)+' UTC · '+e.scenario+' · '+e.message)))
+ }
  let rows=[],patch=[],generation=0
  // Only links in or near the viewport need to animate.
  const visible=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{
   for(const entry of entries)entry.target.toggleAttribute('data-wire-paused',!entry.isIntersecting)
  },{rootMargin:'120px'}):null
- function clear(){visible?.disconnect();panel.audit=null;rows=[];patch=[];el('changes').replaceChildren();el('summary').textContent='Compare both versions to inspect the changes.';el('undo').disabled=el('patch').disabled=el('auditFile').disabled=true}
+ function clear(){if(patch.length)logEvent("Source change cleared "+patch.length+" approvals");visible?.disconnect();panel.audit=null;rows=[];patch=[];el('changes').replaceChildren();el('summary').textContent='Compare both versions to inspect the changes.';el('undo').disabled=el('patch').disabled=el('auditFile').disabled=true}
  function make(tag,cls,value){const n=document.createElement(tag);n.className=cls;n.textContent=value;return n}
  function side(name,id,label,cls){
  const n=make('div',cls,'');n.append(make('small','',name),make('strong','',id?'#'+id:'No ID'),make('span','',label));return n}
@@ -516,7 +553,7 @@ function studio(score){
  const footer=make('nav','evidence','')
  footer.append(make('span','', 'Task · '+(r.task||'undeclared')),make('span','', 'Permission · '+(r.effect||'undeclared')))
  if(r.to&&!applied){const btn=make('button','primary','Review repair →')
- btn.onclick=()=>{if(confirm('Approve #'+r.from+' → #'+r.to+' for export? Your files will stay unchanged.')){patch=remap(rows,patch,r.from,r.to);render()}}
+ btn.onclick=()=>{if(confirm('Approve #'+r.from+' → #'+r.to+' for export? Your files will stay unchanged.')){patch=remap(rows,patch,r.from,r.to);logEvent('Approved #'+r.from+' → #'+r.to);render()}}
  footer.append(btn)}
  item.append(line,trace,note,footer)
  if(r.options.length>1){
@@ -529,7 +566,7 @@ function studio(score){
  })
  if(count&&rows.length>1)list.append(same)
  }
- function run(){clear();try{rows=compareRows(snapshot(el('oldHtml').value),snapshot(el('newHtml').value),score);render()}catch(e){el('summary').textContent=e.message}}
+ function run(){clear();try{rows=compareRows(snapshot(el('oldHtml').value),snapshot(el('newHtml').value),score);render();logEvent(rows.length+' controls · '+(panel.audit.proposed||0)+' proposed · '+(panel.audit.blocked||0)+' blocked')}catch(e){el('summary').textContent=e.message}}
  function toggle(open){el('sources').hidden=!open;el('editSource').setAttribute('aria-expanded',String(open));el('editSource').textContent=open?'Hide source':'Import or edit HTML'}
  el('editSource').onclick=()=>toggle(el('sources').hidden)
  for(const k in examples)el('example').add(new Option(k,k))
@@ -537,7 +574,7 @@ function studio(score){
  el('example').onchange=()=>{generation++;for(const side of ['old','new'])el(side+'File').value=''
  const choice=el('example').value
  if(choice==='custom'){el('oldHtml').value=el('newHtml').value='';clear();toggle(true);return}
- el('oldHtml').value=choice==='Plain HTML'?'<form action="/catalog"><button id="find">Find books</button></form>':sampleSource
+ el('oldHtml').value=venues[choice]?venue(venues[choice],false):choice==='Plain HTML'?'<form action="/catalog"><button id="find">Find books</button></form>':sampleSource
  el('newHtml').value=examples[choice];run()}
  for(const side of ['old','new']){
  const box=el(side+'Html'),file=el(side+'File')
@@ -546,7 +583,7 @@ function studio(score){
  if(f.size>500000){el('summary').textContent='File exceeds 500 KB.';return}
  try{const html=await f.text();if(token===generation&&file.files[0]===f){box.value=html;clear()}}catch{el('summary').textContent='Cannot read file.'}}}
  function save(name,object){const a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(new Blob([JSON.stringify(object,null,2)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
- el('analyze').onclick=run;el('undo').onclick=()=>{patch.pop();render()}
+ el('analyze').onclick=run;el('undo').onclick=()=>{const last=patch.pop();if(last)logEvent('Undid #'+last.from+' → #'+last.to);render()}
  el('patch').onclick=()=>save('agentbridge-mapping.json',{format:'agentbridge-id-map/v1',changes:patch})
  el('auditFile').onclick=()=>save('agentbridge-audit.json',{summary:panel.audit,changes:patch,controls:rows.map(r=>({id:r.from,status:r.status,target:r.to}))})
  el('example').onchange()
@@ -611,6 +648,14 @@ for(const k of Object.keys(cases))$('version').add(new Option(k,k))
 for(const [i,k] of books.entries())$('book').add(new Option(k,i))
 function render(msg=''){
  const s=state.inspect()
+ const step=s.held.length?3:s.ok?2:s.ready?1:0
+ $('stage').textContent=['Repair blocked','1 / 3 · Review the trial','2 / 3 · Test a reservation','3 / 3 · Reservation complete'][step]
+ $('hint').textContent=[
+  'No safe repair. Select Renamed function to try the full demo.',
+  'Compare the candidates. Select Review repair to check the proposed change.',
+  'Select a book. Use Reserve to test the current function.',
+  'Try the same book again to check duplicate protection. Reset scenario clears the demo.'
+ ][step]
  $('version').value=s.scenario
  $('progress').value=Object.values(s.checks).filter(Boolean).length
  $('score').textContent=Object.values(s.checks).filter(Boolean).length+' / 5 passed'

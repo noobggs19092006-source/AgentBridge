@@ -285,3 +285,21 @@ button,input,select,textarea,.picker select,.evidence span,header a[aria-current
 #agent-app .ns-anode.active{border-color:var(--mint)}
 #agent-app .ns-w-choice:disabled:hover{background:var(--agent-card)}
 #agent-app .ns-consent-sub{color:#6c502b}
+
+.walk,#studio details:has(#timeline)[open]{
+ padding:16px 20px;border:1px solid var(--line);border-radius:16px;
+ background:linear-gradient(105deg,rgba(0,174,244,.14),rgba(50,110,200,.04));margin:16px 0
+}
+.walk strong{display:block;margin-bottom:4px}
+.walk span,#timeline{font-size:.92rem;line-height:1.55}
+#timeline{max-height:16rem;overflow:auto;overflow-wrap:anywhere;padding-left:1.6rem}
+#timeline li{padding:8px 4px;border-bottom:1px solid var(--line)}
+#timeline li::marker{color:var(--ink)}
+#agent-app .ns-anode .ns-aname{font-size:16px;color:var(--ink);line-height:1.5}
+#agent-app .ns-anode .ns-arole,#agent-app .ns-anode .ns-aaddr,
+#agent-app .ns-agents h3,#agent-app .ns-modal-card h5{font-size:14px;line-height:1.5}
+#agent-app .ns-modal-card :is(pre,.ns-mrole,.ns-mact){font-size:16px;line-height:1.6}
+#agent-app .ns-modal-card{overflow:auto;overscroll-behavior:contain}
+#studio .picker label{max-width:100%;min-width:0}
+#example{max-width:100%}
+@media(max-width:560px){#example{display:block;margin:6px 0 0}}

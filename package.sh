@@ -15,6 +15,7 @@ git archive --format=zip --prefix=AgentBridge/ "$rev" > "$tmp/AgentBridge-source
 git archive --format=zip "$rev:site" > "$tmp/AgentBridge-Pages.zip"
 git show "$rev:AgentBridge.html" > "$tmp/AgentBridge.html"
 git show "$rev:README.md" > "$tmp/README.md"
+git show "$rev:SUBMISSION.md" > "$tmp/SUBMISSION.md"
 printf '%s\n' "$rev" > "$tmp/commit.txt"
 (
  cd "$tmp"
@@ -24,7 +25,7 @@ for name,required in [('AgentBridge-source.zip',['AgentBridge/core/src/lib.rs','
  with zipfile.ZipFile(name) as z:
   if z.testzip() or not set(required)<=set(z.namelist()): raise RuntimeError(name)
 PY
- sha256sum AgentBridge* README.md tests.txt benchmark.txt commit.txt > SHA256SUMS
+ sha256sum AgentBridge* README.md SUBMISSION.md tests.txt benchmark.txt commit.txt > SHA256SUMS
  sha256sum -c SHA256SUMS
 )
 mv "$tmp"/* "$out/"

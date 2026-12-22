@@ -12,7 +12,7 @@ class Element{
  setAttribute(k,v){this.attrs[k]=v}
  add(o){if(!this.value)this.value=o.value}
  append(...nodes){this.children.push(...nodes)}
- replaceChildren(){this.children=[]}
+ replaceChildren(...nodes){this.children=nodes}
  set innerHTML(value){
  if(this.tag==='template'){
  const m=value.match(/<button id="([^"]+)"([^>]*)>([^<]*)<\/button>/)
@@ -69,4 +69,18 @@ test('Late file reads cannot replace a new sample',async()=>{
  await pending
  assert.match(e.newHtml.value,/reserve-title/)
  assert.equal(panel.audit.proposed,1)
+})
+test('Restaurant accepts a rename and hotel blocks a permission change',()=>{
+ select('Restaurant · table request')
+ assert.equal(panel.audit.proposed,1)
+ globalThis.confirm=()=>true
+ review().onclick()
+ assert.match(e.timeline.children[0].textContent,/Approved #request-table → #find-table/)
+ e.undo.onclick()
+ assert.match(e.timeline.children[0].textContent,/Undid #request-table/)
+ select('Hotel · payment change')
+ assert.equal(panel.audit.blocked,1)
+ assert.equal(review(),undefined)
+ for(let i=0;i<30;i++)select('Hotel · payment change')
+ assert.equal(e.timeline.children.length,25)
 })

@@ -14,6 +14,51 @@ async function main(){
   await page.goto(url.href)
   await page.waitForFunction(()=>/FPS: \d+/.test(document.getElementById('fps-meter')?.textContent||''))
   console.log('Frame callback sample:',await page.textContent('#fps-meter'))
+  await page.waitForSelector('#changes button')
+  const dir=require('node:path').resolve('releases','review')
+  require('node:fs').mkdirSync(dir,{recursive:true})
+  const capture=async name=>page.screenshot({path:dir+'/'+name+'.png',fullPage:true,mask:[page.locator('#fps-meter')],maskColor:'transparent',style:'#fps-meter { visibility:hidden !important }'})
+  await capture('inspector')
+  await page.selectOption('#example',{label:'Hotel · payment change'})
+  assert.equal(await page.locator('#changes button').count(),0)
+  await capture('blocked')
+  await page.selectOption('#example',{label:'Restaurant · table request'})
+  await page.waitForSelector('#changes button')
+  await page.click('a[href="#lab"]')
+  await page.waitForSelector('#lab:visible')
+  assert.match(await page.textContent('#score'),/1 \/ 5/)
+  await page.click('#approve')
+  await page.click('#confirmAction')
+  assert.match(await page.textContent('#score'),/5 \/ 5/)
+  await page.click('#reserve')
+  await page.click('#confirmAction')
+  assert.match(await page.textContent('#records'),/The Data Atlas/)
+  await capture('repaired')
+  await page.click('a[href="#studio"]')
+  await page.waitForSelector('#studio:visible')
+  await page.selectOption('#example',{label:'Renamed control'})
+  await page.setViewportSize({width:1280,height:600})
+  const timing=await page.evaluate(async()=>{
+    const limit=document.documentElement.scrollHeight-innerHeight
+    if(limit<=0)throw Error('No vertical scroll range')
+    const stamps=[]
+    await new Promise(resolve=>{
+      function tick(now){
+        stamps.push(now)
+        const phase=(now-stamps[0])/3000
+        window.scrollTo({top:limit*(1-Math.cos(2*Math.PI*phase))/2,behavior:'instant'})
+        if(phase<1)requestAnimationFrame(tick)
+        else resolve()
+      }
+      requestAnimationFrame(tick)
+    })
+    const gaps=stamps.slice(1).map((t,i)=>t-stamps[i]).sort((a,b)=>a-b)
+    return {callbacksPerSecond:Math.round(gaps.length*1000/(stamps.at(-1)-stamps[0])),
+      p95GapMs:gaps[Math.ceil(.95*gaps.length)-1],worstGapMs:gaps.at(-1),scrollRangePx:limit}
+  })
+  console.log('Headless scroll sample',timing)
+  require('node:fs').writeFileSync(dir+'/scroll.json',JSON.stringify(timing,null,2))
+  await page.setViewportSize({width:1440,height:900})
   await page.locator('summary').filter({hasText:'Agent activity'}).click()
   const card=page.locator('.ns-anode').first()
   await card.waitFor()
