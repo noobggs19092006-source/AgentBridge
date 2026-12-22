@@ -82,6 +82,24 @@ async function check(){
  await p.click('#analyze')
  assert.equal(await p.evaluate(()=>window.badImport),undefined)
  assert.match(await p.textContent('#changes'),/Possible match/)
+ // A real browser must reject a changed default and a changed external field.
+ for(const [before,after] of [
+  ['<input type="hidden" name="bookId" value="bk1">','<input type="hidden" name="bookId" value="bk2">'],
+  ['<select name="bookId"><option value="bk1">Book</option></select>','<select name="bookId"><option value="bk2">Book</option></select>']
+ ]){
+  const form=(id,field)=>'<form action="/reserve" method="post">'+field+'<button id="'+id+'" data-task="reserve" data-effect="write">Reserve book</button></form>'
+  await p.fill('#oldHtml',form('hold',before))
+  await p.fill('#newHtml',form('reserve-title',after))
+  await p.click('#analyze')
+  assert.match(await p.textContent('#changes'),/Form fields changed/)
+  assert.equal(await p.locator('#changes article button').count(),0)
+ }
+ const form=(id,value)=>'<form id="desk" action="/reserve"><button id="'+id+'" data-task="reserve" data-effect="write">Reserve book</button></form><input form="desk" name="bookId" value="'+value+'">'
+ await p.fill('#oldHtml',form('hold','bk1'))
+ await p.fill('#newHtml',form('reserve-title','bk2'))
+ await p.click('#analyze')
+ assert.match(await p.textContent('#changes'),/Form fields changed/)
+ assert.equal(await p.locator('#changes article button').count(),0)
  const large=Array.from({length:1500},(_,i)=>'<a href="/item/'+i+'">Item '+i+'</a>').join('')
  await p.fill('#oldHtml',large)
  await p.fill('#newHtml',large.replace('/item/1499','/different'))

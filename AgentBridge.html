@@ -404,9 +404,10 @@ const intentWords={
 function infer(label){
  const words=String(label).trim().toLowerCase().split(/[^a-z]+/).filter(Boolean)
  if(words.some(w=>['never','not','dont','without','stop'].includes(w)))return 'negative'
- for(const word of words)for(const [task,synonyms] of Object.entries(intentWords))
- if(synonyms.includes(word))return task
- return 'unknown'
+ const intents=new Set()
+ for(const [i,word] of words.entries())for(const [task,synonyms] of Object.entries(intentWords))
+ if(synonyms.includes(word)&&(!['book','reservation'].includes(word)||i===0||['and','or'].includes(words[i-1])||!intents.size))intents.add(task)
+ return intents.size>1?'conflicting':intents.size===1?[...intents][0]:'unknown'
 }
 function compareRows(oldList,newList,score){
  const counts=list=>{const m=new Map();for(const a of list)m.set(a.id,(m.get(a.id)||0)+1);return m}
@@ -451,7 +452,7 @@ function compareRows(oldList,newList,score){
  if(a.kind!==b.kind)faults.push('Control type changed')
  if(a.fields!==b.fields)faults.push('Form fields changed')
  if(a.route!==b.route)faults.push('Form destination changed')
- if(original==='negative'||meaning==='negative'||(original!=='unknown'&&meaning!=='unknown'&&original!==meaning))faults.push('Action words conflict')
+ if(['negative','conflicting'].includes(original)||['negative','conflicting'].includes(meaning)||(original!=='unknown'&&meaning!=='unknown'&&original!==meaning))faults.push('Action words conflict')
  if(!plain&&a.label!==b.label&&(original==='unknown'||meaning==='unknown'))faults.push('Unverified label change')
  const hint=plain&&faults.every(f=>f==='No unique target ID'||f==='No unique source ID')&&!a.disabled&&!b.disabled&&original!=='unknown'&&original===meaning
  const sameMarkup=plain&&!faults.length&&a.label===b.label&&a.id===b.id
@@ -500,6 +501,17 @@ function summarize(rows,patch){
  }
  return data
 }
+// Keep values local. A change to a default, option, constraint or field order
+// can alter the submitted request even when all field names still match.
+function fieldMetadata(x){
+ const attr=name=>x.getAttribute(name)
+ const options=x.options?Array.from(x.options,o=>[
+  o.value,o.textContent,o.defaultSelected,o.disabled,o.closest?.('optgroup')?.disabled||false
+ ]):null
+ return [x.name,x.type,x.required,x.disabled,x.matches?.(':disabled')||false,x.multiple,
+  ...['value','min','max','pattern','step','minlength','maxlength','accept','dirname','autocomplete'].map(attr),
+  x.defaultValue??null,x.defaultChecked??null,options]
+}
 function snapshot(html){
  if(!html||new TextEncoder().encode(html).length>5000000)throw Error('Use a nonempty HTML file up to 5 MB.')
  const t=document.createElement('template')
@@ -510,15 +522,17 @@ function snapshot(html){
  const controls=[...root.querySelectorAll('button,input[type=submit],input[type=button],input[type=image],a[href],[role=button]')]
  if(controls.length>1500)throw Error('Select a smaller HTML section with at most 1500 controls.')
  const baseUrl=root.querySelector('base[href]')?.getAttribute('href')
+ const baseTarget=root.querySelector('base[target]')?.getAttribute('target')
  const forms=new Map()
  return controls.map(n=>{
  const form=n.form
  if(form&&!forms.has(form)){
- const fields=[...form.querySelectorAll('input,select,textarea')].filter(x=>!['button','submit','reset'].includes(x.type)).map(x=>[x.name,x.type,x.required,x.disabled,x.multiple,x.getAttribute('min'),x.getAttribute('max'),x.getAttribute('pattern')]).sort()
+ const elements=form.elements?Array.from(form.elements):[...form.querySelectorAll('input,select,textarea')]
+ const fields=elements.filter(x=>(!x.localName||['input','select','textarea'].includes(x.localName))&&!['button','submit','reset','image'].includes(x.type)).map(fieldMetadata)
  forms.set(form,JSON.stringify(fields))
  }
  const label=(n.getAttribute('aria-label')||n.textContent||n.getAttribute('value')||n.id||'Unnamed control').trim().replace(/\s+/g,' ')
- return {id:n.id,label:label.slice(0,100),truncated:label.length>100,task:n.dataset.task||'',effect:n.dataset.effect||'',kind:JSON.stringify([n.localName,n.type,n.name,n.getAttribute('role'),n.getAttribute('value')]),disabled:!!(n.matches(':disabled,[aria-disabled=true]')||n.closest('[hidden],[inert],[aria-hidden=true]')||dupes.has(n.id)||n.hasAttribute('form')),fields:forms.get(form)||'[]',route:JSON.stringify([baseUrl,n.getAttribute('href'),form?.getAttribute('action'),form?.getAttribute('method'),n.getAttribute('formaction'),n.getAttribute('formmethod'),form?.getAttribute('enctype'),n.getAttribute('formtarget'),n.hasAttribute('formnovalidate'),form?.getAttribute('target'),form?.hasAttribute('novalidate'),n.getAttribute('formenctype')])}
+ return {id:n.id,label:label.slice(0,100),truncated:label.length>100,task:n.dataset.task||'',effect:n.dataset.effect||'',kind:JSON.stringify([n.localName,n.type,n.name,n.getAttribute('role'),n.getAttribute('value')]),disabled:!!(n.matches(':disabled,[aria-disabled=true]')||n.closest('[hidden],[inert],[aria-hidden=true]')||dupes.has(n.id)||n.hasAttribute('form')),fields:forms.get(form)||'[]',route:JSON.stringify([baseUrl,baseTarget,n.getAttribute('href'),n.getAttribute('target'),n.getAttribute('download'),n.getAttribute('ping'),form?.getAttribute('action'),form?.getAttribute('method'),n.getAttribute('formaction'),n.getAttribute('formmethod'),form?.getAttribute('enctype'),n.getAttribute('formtarget'),n.hasAttribute('formnovalidate'),form?.getAttribute('target'),form?.hasAttribute('novalidate'),n.getAttribute('formenctype')])}
  })
 }
 
