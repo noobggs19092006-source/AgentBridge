@@ -70,6 +70,6 @@ The normal dashboard uses static glass reflections and limits backdrop blur to o
 ## Version 0.9
 Select Local check for a rule-based summary without a provider request. The panel also opens after a failed AI turn. Expand chat enlarges the assistant. Escape restores the dashboard. Use Save and start to activate a model. Save setup only stores the profile.
 
-The agent receives the active view, separate lab results and an inspector summary. The summary includes up to eight issues with up to four numbered candidates each. It excludes raw labels and IDs. A match confirms only the declared attributes. A similarity score cannot prove the result of a website action.
+Each inspection returns only the active tab. Switch to Repair tests for the library simulation. The Inspector returns the HTML summary. The summary includes up to eight issues with up to four numbered candidates each. It excludes raw labels and IDs. A match confirms only the declared attributes. A similarity score cannot prove the result of a website action.
 
 The runtime retries a model request once after HTTP 503 with a short delay. It skips long or unsupported Retry-After values. It never replays a website action. A retry can consume provider quota. The original turn deadline still applies.

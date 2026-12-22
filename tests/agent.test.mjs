@@ -38,3 +38,16 @@ test('Cognizant runs a read-only inspection without a key or external request',a
  assert.deepEqual(state.inspect(),before)
  assert.equal(globalThis.fetch.mock.callCount(),0)
 })
+test('Switching views excludes unrelated data even after a library trial',()=>{
+ const panel={hidden:false,audit:{blocked:1,targetPermission:'irreversible'}}
+ globalThis.document={getElementById:()=>panel}
+ let inspect
+ registerActions({register:action=>{inspect=action.execute}})
+ assert.deepEqual(inspect(),{activeView:'inspector',htmlAudit:panel.audit})
+ panel.hidden=true
+ assert.deepEqual(inspect(),{activeView:'library',library:state.inspect()})
+ panel.hidden=false
+ assert.doesNotMatch(JSON.stringify(inspect()),/reserve_title|library/)
+ panel.audit=null
+ assert.deepEqual(inspect(),{activeView:'inspector',htmlAudit:null})
+})
