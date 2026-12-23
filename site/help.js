@@ -4,7 +4,7 @@ export function explain(audit){
  const details=audit.suggestions.map(s=>{
   const prefix='Control '+s.control+' · '
   if(s.status==='ambiguous')return prefix+(s.compatibleCount>1?s.compatibleCount+' compatible candidates.':'Conflicting matches.')+' Review manually.'
-  if(s.status==='proposed')return prefix+'The contract matches. Check the action before approval.'
+  if(s.status==='proposed')return prefix+'One compatible candidate. The declared contract matches. Check the action before approval.'
   if(s.status==='suggestion')return prefix+'Label match only. Verify the contract.'
   return prefix+s.issues.join(', ')+'. Permission: '+s.originalPermission+' → '+s.targetPermission+'. Check the source.'
  })
@@ -38,10 +38,11 @@ export function installHelp(state){
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&expand.getAttribute('aria-pressed')==='true'&&!root.querySelector('.ns-modal:not([hidden])'))resize(false)})
  root.addEventListener('ab-start',()=>{
   clearInterval(interval)
+  local()
   start=Date.now()
   timer.textContent='0 s'
   interval=setInterval(()=>{timer.textContent=Math.floor((Date.now()-start)/1000)+' s'},1000)
-  el('assistant-status').textContent='Request in progress. Local checks remain available.'
+  el('assistant-status').textContent='Local check ready. The AI request is in progress.'
  })
  root.addEventListener('ab-success',()=>{
   clearInterval(interval)
@@ -51,7 +52,7 @@ export function installHelp(state){
  root.addEventListener('ab-error',()=>{
   clearInterval(interval)
   timer.textContent=Math.round((Date.now()-start)/1000)+' s'
-  el('assistant-status').textContent='No AI response. See the local check below.'
+  el('assistant-status').textContent='No AI response. Use the local check or retry.'
   local()
  })
 }
