@@ -21,7 +21,7 @@ printf '%s\n' "$rev" > "$tmp/commit.txt"
  cd "$tmp"
  python3 - <<'PY'
 import zipfile
-for name,required in [('AgentBridge-source.zip',['AgentBridge/core/src/lib.rs','AgentBridge/test.mjs']),('AgentBridge-Pages.zip',['index.html','design.css','fluted.svg','contracts.js','studio.js','library.html','core.wasm','_headers','.well-known/agentbridge.json','agent-manifest.json'])]:
+for name,required in [('AgentBridge-source.zip',['AgentBridge/core/src/lib.rs','AgentBridge/test.mjs']),('AgentBridge-Pages.zip',['index.html','design.css','ui.js','type.css','inter-license.txt','fluted.svg','contracts.js','studio.js','library.html','core.wasm','_headers','.well-known/agentbridge.json','agent-manifest.json'])]:
  with zipfile.ZipFile(name) as z:
   if z.testzip() or not set(required)<=set(z.namelist()): raise RuntimeError(name)
 PY

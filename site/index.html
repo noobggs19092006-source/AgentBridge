@@ -1,31 +1,68 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>AgentBridge · Integration inspector</title><link rel=stylesheet href=assistant.css>
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23070d19'/%3E%3Cpath d='M4 30 15 10 27 30' fill='none' stroke='%233987fc' stroke-width='5'/%3E%3Cpath d='M13 30 25 10 36 30' fill='none' stroke='%2354e1fa' stroke-width='5'/%3E%3C/svg%3E">
+<title>AgentBridge · Control inspector</title>
+<meta name="description" content="Compare website controls, check permissions and review repairs before you export a mapping.">
+<link rel=stylesheet href=type.css>
+<link rel=stylesheet href=assistant.css>
 <link rel=stylesheet href=design.css>
-<header><strong><svg aria-hidden="true" width="40" height="36" viewBox="0 0 40 36" fill="none" stroke-width="4"><path stroke="#438bff" d="M2 28 13 8q3-5 6 0l11 20"/><path stroke="#00d4ff" d="M10 28 21 8q3-5 6 0l11 20"/></svg>AgentBridge</strong>
-<nav aria-label="Workspace"><a href="#studio">Inspector</a><a href="#lab">Repair tests</a></nav><a href="library.html" target="_blank" rel="noopener">Open sample library ↗</a><a href="#assistant">Ask the agent</a><button id=theme type=button>Light mode</button></header>
-<div class="workspace"><div class="desk"><div class="intro"><small id=mode>01　/　INSPECTOR</small><h1 id=headline>What changed?</h1><p id=subtitle>Compare two versions of a website. Check each change before you approve it.</p></div>
+<script src="ui.js"></script>
+</head>
+<body>
+<a class="skip" href="#headline">Skip to workspace</a>
+<header><div class="bar">
+<strong class="brand"><svg aria-hidden="true" width="39" height="36" viewBox="0 0 40 36" fill="none" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><defs><linearGradient id="brand" x2=".7" y2="1"><stop stop-color="#63fff6"/><stop offset="1" stop-color="#218aff"/></linearGradient></defs><path stroke="#3987fc" d="M3 28 14 8q1-2 3 0l11 20"/><path stroke="url(#brand)" d="M12 28 23 8q1-2 3 0l11 20"/></svg>AgentBridge</strong>
+<nav aria-label="Workspace"><a href="#studio" aria-current="page"><i data-icon="scan"></i>Inspector</a><a href="#lab"><i data-icon="lab"></i>Repair tests</a></nav>
+<a class="library" href="library.html" target="_blank" rel="noopener"><i data-icon="book"></i>Sample library<i data-icon="turn"></i></a>
+<a href="#assistant" class="mobile" aria-label="Ask the agent"><i data-icon="spark"></i></a>
+<button id="theme" type="button" aria-label="Light mode"><i data-icon="sun"></i><i data-icon="moon"></i></button>
+</div></header>
+<main>
+<div id="fjord" aria-hidden="true"></div>
+<div id="loading" role="status">The inspector will start in a moment.</div>
+<div class="workspace">
+<div class="desk">
+<div class="intro"><div><small id="mode" hidden>Inspector</small><h1 id="headline" tabindex="-1">Control inspector</h1><p id="subtitle">Compare website controls before you approve an agent repair.</p></div><div id="toolbar"></div></div>
 <section id="studio" aria-label="Website inspector"></section>
-<section id="lab"><nav><h2>North Hall Library</h2><button id=download>Export test report ↓</button></nav><p>Choose a website change. Check the proposed repair before you try a reservation.</p>
+<section id="lab" hidden><nav><h2>North Hall Library</h2><button id=download>Export test report ↓</button></nav><p>Choose a website change. Check the proposed repair before you try a reservation.</p>
 <nav><label>Website version　<select id=version></select></label><button id=reset>Reset scenario</button></nav>
 <section class="walk" aria-label="Reservation demo"><strong id="stage" role="status"></strong><span id="hint"></span></section>
-<main><article><small>CURRENT ACTION</small><div id=score></div><meter id=progress min=0 max=5 aria-label="Current checks passed"></meter><p id=bind></p><div id=tests></div></article>
+<div class="trials"><article><small>CURRENT ACTION</small><div id=score></div><meter id=progress min=0 max=5 aria-label="Current checks passed"></meter><p id=bind></p><div id=tests></div></article>
 <article><small>PROPOSED ACTION</small><h2 id=reason></h2><div id=candidates></div><p id=proposal></p><button class=primary id=approve>Review repair</button></article>
 <article><h2>Test a reservation</h2><select aria-label=Book id=book></select> <button id=reserve>Reserve</button><p id=records></p><small>Demo only · This page keeps the records in memory.</small></article>
-<article><h2>Label comparison</h2><nav><input aria-label="Old label" maxlength=128 id=first value="Reserve book"><input aria-label="New label" maxlength=128 id=second value="Reverse book"><b id=pct></b></nav><p>Rust compares characters. Similar labels can trigger opposite actions. The repair also needs compatible inputs, purpose, permissions and test results.</p></article></main>
-<div id=notice role=status></div></section></div><div>
+<article><h2>Label comparison</h2><nav><input aria-label="Old label" maxlength=128 id=first value="Reserve book"><input aria-label="New label" maxlength=128 id=second value="Reverse book"><b id=pct></b></nav><p>Rust compares characters. Similar labels can trigger opposite actions. The repair also needs compatible inputs, purpose, permissions and test results.</p></article></div>
+<div id=notice role=status></div></section></div>
 <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
-  <div class="guide"><svg aria-hidden="true" viewBox="0 0 90 90" width="72" height="72" fill="none" stroke="currentColor" stroke-width="1.5"><ellipse cx="45" cy="45" rx="37" ry="17" transform="rotate(0 45 45)" stroke="currentColor"/><ellipse cx="45" cy="45" rx="37" ry="17" transform="rotate(15 45 45)" stroke="currentColor"/><ellipse cx="45" cy="45" rx="37" ry="17" transform="rotate(30 45 45)" stroke="currentColor"/><ellipse cx="45" cy="45" rx="37" ry="17" transform="rotate(45 45 45)" stroke="currentColor"/><ellipse cx="45" cy="45" rx="37" ry="17" transform="rotate(60 45 45)" stroke="currentColor"/><ellipse cx="45" cy="45" rx="37" ry="17" transform="rotate(75 45 45)" stroke="currentColor"/><ellipse cx="45" cy="45" rx="37" ry="17" transform="rotate(90 45 45)" stroke="currentColor"/><ellipse cx="45" cy="45" rx="37" ry="17" transform="rotate(105 45 45)" stroke="currentColor"/><ellipse cx="45" cy="45" rx="37" ry="17" transform="rotate(120 45 45)" stroke="currentColor"/><ellipse cx="45" cy="45" rx="37" ry="17" transform="rotate(135 45 45)" stroke="currentColor"/><ellipse cx="45" cy="45" rx="37" ry="17" transform="rotate(150 45 45)" stroke="currentColor"/><ellipse cx="45" cy="45" rx="37" ry="17" transform="rotate(165 45 45)" stroke="currentColor"/></svg><div><h2 id="assistant-heading">Ask the agent</h2>
-  <p id="assistant-status" role="status">The assistant will start here.</p></div></div>
-  <p class="assistant-note">Your provider receives your messages and the results the agent requests. The agent cannot approve repairs or read your HTML.</p>
-  <nav class="assist-tools"><button id="expandChat" aria-pressed="false">Expand chat</button>
-  <button id="localCheck">Local check</button><span id="elapsed"></span></nav>
+  <div class="guide"><h2 id="assistant-heading"><i data-icon="spark"></i>AI assistant</h2>
+  <button id="expandChat" aria-pressed="false" aria-label="Expand chat" title="Expand chat"><i data-icon="expand"></i></button></div>
+  <div class="assist-tools"><button id="localCheck" aria-controls="localResult" aria-expanded="false"><i data-icon="shield"></i>Local check</button><span id="assistant-status" role="status">Local checks need no key.</span><span id="elapsed"></span></div>
   <p id="localResult" role="status" hidden></p>
   <div id="agent-app">
-    <div data-ns-slot="header"></div>
     <div class="assistant-panels">
       <div data-ns-slot="chat"></div>
       <details><summary>Agent activity</summary><div data-ns-slot="agents"></div></details>
     </div>
-    <details id=provider><summary>AI model settings</summary><div data-ns-slot="settings"></div></details>
+    <details id="provider"><summary>AI model settings</summary>
+    <p class="assistant-note">Your provider receives your messages and the audit summary. The agent cannot read your HTML or approve repairs.</p>
+    <div data-ns-slot="header"></div>
+    <div data-ns-slot="settings"></div></details>
   </div>
 </section>
-</div></div><dialog id=review><h2 id=title></h2><p id=detail></p><button id=cancel>Cancel</button> <button id=confirmAction class=primary>Confirm</button></dialog><script type=module src=app.js></script></html>
+</div>
+</main>
+<dialog id=review aria-labelledby="title"><h2 id=title></h2><p id=detail></p><button id=cancel>Cancel</button> <button id=confirmAction class=primary>Confirm</button></dialog>
+<script type=module>
+import('./app.js').catch(()=>{
+ const status=document.getElementById('loading')
+ status.hidden=false
+ status.textContent='The inspector could not start. Check your connection. '
+ const retry=document.createElement('button')
+ retry.textContent='Retry'
+ retry.onclick=()=>location.reload()
+ status.append(retry)
+})
+</script>
+</body></html>

@@ -133,7 +133,11 @@ async function check(){
  await p.waitForFunction(()=>document.querySelector('#oldHtml').value.includes('<html')&&document.querySelector('#newHtml').value.includes('<html'))
  await p.click('#analyze');assert(await p.locator('#changes article').count()>0);assert.equal(await p.locator('#changes article button').count(),0);console.log(name,await p.textContent('#summary'))}}
  await p.selectOption('#example',{label:'Renamed control'})
- await p.click('#changes button');await p.click('#undo');await p.click('#changes button')
+ await p.click('#changes button')
+ await p.click('.approval [value=approve]')
+ await p.click('#undo')
+ await p.click('#changes button')
+ await p.click('.approval [value=approve]')
  const [dl]=await Promise.all([p.waitForEvent('download'),p.click('#patch')])
  assert.equal(dl.suggestedFilename(),'agentbridge-mapping.json')
  const buffer=fs.readFileSync(await dl.path())

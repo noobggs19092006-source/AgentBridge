@@ -1,24 +1,27 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>North Hall · Library</title>
-<style>body{max-width:760px;padding:5vw;margin:auto;background:#f4f2e9;color:#143e34;font:17px/1.6 system-ui}h1{font:clamp(40px,7vw,72px) Georgia;margin:36px 0 10px}section,form{padding:24px;background:white;margin:20px 0;border-radius:16px}button,input,select{padding:12px;font:inherit;max-width:100%;box-sizing:border-box;border:1px solid #abc1bb;border-radius:9px;margin:5px 0}button{background:#16483c;color:white;cursor:pointer}output{display:block;font-weight:bold}a{color:inherit}small{display:block}
-:root[data-theme="dark"]{color-scheme:dark;background:#0f1817}
-:root[data-theme="dark"] body{background:#0f1817;color:#e0efe9}
-:root[data-theme="dark"] section,:root[data-theme="dark"] form{background:#1a2926;border:1px solid #354c45}
-:root[data-theme="dark"] button{background:#21594b;border-color:#447b6d}
-:root[data-theme="dark"] input,:root[data-theme="dark"] select{background:#14231f;color:#e0efe9;border-color:#54736a}
-:root[data-theme="dark"] input::file-selector-button{color:#e0efe9;background:#294c42;border:1px solid #54736a;border-radius:5px;padding:4px 8px}
-.theme-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
-#library-theme{font-size:14px;padding:8px 13px}
-:focus-visible{outline:3px solid #63a89b;outline-offset:3px}
-
-body{padding:clamp(16px,5vw,64px);overflow-wrap:anywhere}
-section,form{box-shadow:0 12px 38px #071f1912;border:1px solid #143e3425;padding:clamp(16px,4vw,30px)}
-.theme-bar{border-bottom:1px solid #73928565;padding-bottom:14px}
-.eyebrow{display:block;letter-spacing:.15em;font:bold 12px system-ui;text-transform:uppercase;margin-bottom:10px}
-#receipt:not(:empty),#status:not(:empty){border-left:3px solid #50af91;padding:10px 14px;background:#79b79e18}
-button:hover{filter:brightness(1.15)}
-@media(max-width:540px){button:not(#library-theme),select,input{width:100%}h1{font-size:38px}}
+<link rel=stylesheet href=type.css>
+<style>
+:root{--bg:#f7f9fc;--ink:#0e1726;--panel:white;--border:#c3d1e4;--accent:#154ec9;--on:white;--soft:#425776;color-scheme:light}
+:root[data-theme=dark]{--bg:#070d19;--ink:#f1f6ff;--panel:#101c2f;--border:#324660;--accent:#54e1fa;--on:#061b28;--soft:#b2c4dc;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:auto;padding:24px 20px 60px;font:16px/1.6 Inter,system-ui,sans-serif;max-width:850px;background:var(--bg);color:var(--ink);overflow-wrap:anywhere}
+h1{font-size:clamp(32px,6vw,48px);letter-spacing:-.045em;line-height:1.15;margin:36px 0 8px}
+a{color:var(--accent);text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
+.theme-bar{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:18px}
+form,section{border-radius:16px;background:var(--panel);padding:clamp(16px,4vw,32px);border:1px solid var(--border);margin:12px 0 28px;box-shadow:0 8px 28px #0001}
+button,input,select{font:550 14px Inter,system-ui,sans-serif;min-height:44px;padding:10px 16px;margin:4px 0;border:1px solid var(--border);border-radius:10px;background:var(--bg);color:var(--ink);max-width:100%}
+button,select{cursor:pointer}
+button:hover{border-color:var(--accent)}
+#attempt,#reserve-title{background:var(--accent);color:var(--on);border-color:transparent}
+label{font-weight:550;margin-right:6px}
+select,input{margin-left:6px}
+output,small{display:block;color:var(--soft);margin-top:12px}
+.eyebrow{display:block;font-size:14px;font-weight:650;letter-spacing:.04em;color:var(--accent);margin-bottom:12px}
+#receipt:not(:empty),#status:not(:empty){border-left:3px solid var(--accent);padding:10px 14px;background:var(--bg)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+@media(max-width:540px){button:not(#library-theme),select,input{width:100%;margin-left:0}ol{padding-left:20px}}
 </style>
-<div class="theme-bar"><a href="./">← AgentBridge</a><button id="library-theme" type="button">Light mode</button></div><h1>North Hall Library</h1>Sample website · Local reservations only
+<main><div class="theme-bar"><a href="./">← AgentBridge</a><button id="library-theme" type="button">Light mode</button></div><h1>North Hall Library</h1>Sample third-party site · Local reservations only
 <span class="eyebrow" style="margin-top:28px">01 · Choose a book</span><form action="/reserve" method="post" id="desk">
 <label>Book <select required name="bookId"><option value="bk1">The Data Atlas</option><option value="bk2">Practical Robotics</option><option value="bk3">Learning Rust</option></select></label>
 <button id="reserve-title" data-task="reserve" data-effect="write">Reserve title</button>
@@ -27,7 +30,7 @@ button:hover{filter:brightness(1.15)}
 <label>Approved JSON map <input type=file id="map" accept=".json"></label>
 <p id="status"></p><button id="attempt">Try integration</button> <button id="rollback">Restore original ID</button>
 <small>Reload to clear reservations. This browser retains the approved map if local storage permits it.</small></section>
-<script>
+</main><script>
 const get=id=>document.getElementById(id),key='north-hall-map-1',records=new Set()
 const themeKey='north-hall.theme'
 let light=false
