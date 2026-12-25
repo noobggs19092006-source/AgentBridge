@@ -345,3 +345,34 @@ button,input,select,textarea,.picker select,.evidence span,header a[aria-current
 #assistant .assist-tools button{min-height:40px}
 #assistant .assistant-note{max-width:62ch}
 @media(max-width:560px){.audit-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.audit-metrics .metric{padding:10px 12px}}
+
+/* Keep the fluted reflections at the edges of the workspace. */
+body:before,body:after{mask-image:linear-gradient(90deg,#000 0%,#0005 42%,transparent 92%);opacity:.58}
+:root:not([data-theme=light]){--glass:rgba(8,22,38,.95);--surface:rgba(109,176,232,.09);--dim:#bfd0e1}
+html:not([data-theme=light]){background:radial-gradient(ellipse at 45% 0%,#102239,transparent 65%),#040b14}
+header,.intro,.picker,#summary,.tools{ text-shadow:none }
+.workspace{margin-top:24px;gap:clamp(20px,2vw,36px)}
+.intro{padding-bottom:14px}
+.intro #headline{font-size:clamp(34px,3.4vw,54px);line-height:1.1;letter-spacing:-.045em;margin:7px 0}
+.intro #subtitle{margin:0;color:var(--dim)}
+#mode{color:var(--mint)}
+#studio .tour{margin:10px 0}
+#studio #summary{margin:14px 0 10px;color:var(--dim)}
+.audit-metrics .metric{display:flex;flex-wrap:wrap-reverse;align-items:center;justify-content:space-between;gap:6px;padding:12px;border-radius:11px}
+.metric strong{margin:0;font-size:22px}
+.metric span{font-weight:500;font-size:13px}
+.audit-metrics .metric{box-shadow:none}
+#studio .inspection,#assistant{border-radius:18px;box-shadow:0 12px 32px #0002,inset 0 1px var(--shine)}
+.inspection .decision{padding:14px 20px;gap:8px;flex-wrap:wrap}
+.inspection .decision b{display:inline-flex;align-items:center;gap:10px;font-size:16px}
+.inspection .decision b:before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.inspection .decision code{color:var(--dim);font:500 13px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.inspection .trace{position:relative;isolation:isolate}
+.inspection .trace:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,#138ab622,transparent 72%)}
+.inspection.blocked .trace:before{background:linear-gradient(90deg,transparent 45%,#ed695017)}
+#assistant .guide svg{width:54px;height:54px}
+#assistant .assistant-note{font-size:13px;line-height:1.55;margin:10px 0 14px}
+#assistant #localResult{border-inline-start:3px solid var(--mint);line-height:1.55}
+#assistant .assist-tools{gap:8px;flex-wrap:wrap}
+@media(min-width:931px){.workspace:not(.offline):not(:has(#assistant.expanded)){grid-template-columns:minmax(0,1fr) minmax(370px,35%)}}
+@media(max-width:710px){.audit-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.inspection .decision{padding:12px}.inspection .decision code{font-size:12px}}
