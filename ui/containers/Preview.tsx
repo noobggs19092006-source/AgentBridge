@@ -18,10 +18,10 @@ function frame(item:NonNullable<Description>){
  return `<!doctype html><html lang="en"><head><meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
   <style>
-   body{margin:0;display:grid;place-items:center;min-height:100vh;background:#f7f9fc;color:#0e1726;font:14px/1.5 system-ui}
+   body{margin:0;display:grid;place-items:center;min-height:100vh;background:#142329;color:#ccd8d8;font:14px/1.5 system-ui}
    main{padding:12px;display:grid;gap:12px;text-align:center;min-width:0;max-width:100%;box-sizing:border-box}
-   button,a{font:600 15px/1.4 system-ui;border:0;border-radius:6px;padding:10px 16px;color:white;background:#1f4fd8;outline:2px solid #3077d2;outline-offset:3px;overflow-wrap:anywhere}
-   a{background:white;color:#1f4fd8;text-decoration:underline}
+   button,a{font:600 15px/1.4 system-ui;border:0;border-radius:6px;padding:10px 16px;color:#0a2620;background:#99e4c7;overflow-wrap:anywhere}
+   a{background:none;color:#99e4c7;text-decoration:underline}
    [data-inactive] :is(button,a){background:#495d77;color:white;outline-color:#495d77}
   </style></head>
   <body><main inert ${item.inactive?'data-inactive':''}><span>${item.kind} · ${item.count} form field${item.count===1?'':'s'}</span>${control}</main></body></html>`

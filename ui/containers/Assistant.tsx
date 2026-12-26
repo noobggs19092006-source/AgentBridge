@@ -1,24 +1,5 @@
 import {useState,useEffect} from 'preact/hooks'
 import {Icon} from '../atoms/Icon'
-function Orb(){
- return <svg class="orb" viewBox="0 0 120 120" fill="none" aria-hidden="true">
-  <defs>
-   <linearGradient id="arc" x2=".36" y2="1"><stop stop-color="#a3f8ff"/><stop offset=".38" stop-color="#31edff"/><stop offset=".72" stop-color="#1888ff"/><stop offset="1" stop-color="#6860ff"/></linearGradient>
-   <radialGradient id="aura"><stop stop-color="#205afc" stop-opacity=".3"/><stop offset="1" stop-color="#0fbffc" stop-opacity="0"/></radialGradient>
-  </defs>
-  <circle cx="60" cy="60" r="60" fill="url(#aura)"/>
-  <g stroke="url(#arc)" stroke-width=".88">
-   {Array.from({length:48},(_,i)=>{
-    const pts=Array.from({length:97},(_,j)=>{
-     const a=j*Math.PI/48
-     const r=34+7*Math.sin(3*a+i*.105)+5*Math.cos(2*a-i*.082)+3*Math.cos(i*.23)
-     return (60+r*Math.cos(a)).toFixed(1)+','+(60+r*Math.sin(a)).toFixed(1)
-    })
-    return <path d={'M'+pts.join('L')+'Z'} opacity=".63"/>
-   })}
-  </g>
- </svg>
-}
 export function Assistant({input}:{input:HTMLInputElement}){
  const [lab,setLab]=useState(location.hash==='#lab')
  useEffect(()=>{
@@ -32,7 +13,10 @@ export function Assistant({input}:{input:HTMLInputElement}){
   input.focus()
  }
  return <div class="welcome">
-  <Orb/>
+  <svg aria-hidden="true" class="proofmark" width="88" height="56" viewBox="0 0 88 56" fill="none" stroke="currentColor" stroke-width="2">
+   <path d="M4 5h32v38H4zM11 14h17M11 21h13M11 28h16M46 13h32v38H46zM53 22h17M53 29h9"/>
+   <path stroke-width="4" d="m59 38 7 7 19-21"/>
+  </svg>
   <h3>Ask about this {lab?'trial':'change'}</h3>
   <p>Choose a question or write your own.</p>
   {(lab?['Which checks failed?','Is the repair safe to test?']:['What changed between versions?','Is this repair safe to approve?']).map(q=>
