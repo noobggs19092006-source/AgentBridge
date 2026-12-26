@@ -1,3 +1,4 @@
+import './motion'
 import {Preview,type SnapshotControl} from './containers/Preview'
 import {render} from 'preact'
 import {Icon,type SymbolName} from './atoms/Icon'

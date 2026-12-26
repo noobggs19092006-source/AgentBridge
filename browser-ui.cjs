@@ -25,7 +25,7 @@ async function main(){
       await page.evaluate(async()=>{
         await document.fonts.ready
         window.scrollTo({top:0,behavior:'instant'})
-        await Promise.all(document.getAnimations().filter(a=>a.effect.getTiming().iterations!==Infinity).map(a=>a.finished.catch(()=>{})))
+        await Promise.all(document.getAnimations().filter(a=>a.timeline===document.timeline&&a.effect.getTiming().iterations!==Infinity).map(a=>a.finished.catch(()=>{})))
       })
       await page.screenshot({path:dir+'/'+name+'.png',style:'#fps-meter { visibility:hidden !important }'})
     }finally{await page.setViewportSize(size)}
