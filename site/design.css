@@ -63,11 +63,21 @@ header.scrolled{box-shadow:0 6px 22px #0002}
 #theme,#expandChat{width:44px;height:44px;padding:0;color:var(--soft)}
 [data-theme=dark] #theme [data-icon=moon],[data-theme=light] #theme [data-icon=sun]{display:none}
 main{padding:0 0 64px;position:relative}
-#fjord{position:absolute;top:0;left:calc((100% - 100vw)/2);width:100vw; background:#07142e;height:clamp(288px,23vw,400px);overflow:hidden;pointer-events:none;z-index:-1;mask-image:linear-gradient(#000 78%,transparent)}
+#fjord{position:absolute;top:0;left:calc((100% - 100vw)/2);width:100vw; background:#07142e;height:clamp(250px,20.25vw,354px);overflow:hidden;pointer-events:none;z-index:-1;mask-image:linear-gradient(#000 88%,transparent)}
 html{overflow-x:clip}
 .harbor{position:absolute;inset:0;background:url(harbor.svg) center / 100% 100% no-repeat}
-.harbor i{position:absolute;top:57.8%;width:8px;height:2px;background:#dfffff;box-shadow:0 0 6px 2px #45eeff;border-radius:50%}
-.harbor i:nth-child(even){top:58.6%;background:#ffd780;box-shadow:0 0 6px 2px #ff8c54}
+.harbor .road{position:absolute;inset:0 4% 0 33%;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 13%,#000 96%,transparent);clip-path:polygon(0 0,44.5% 0,44.5% 65%,45.6% 65%,45.6% 0,47.5% 0,47.5% 65%,48.8% 65%,48.8% 0,83.8% 0,83.8% 65%,85% 65%,85% 0,86% 0,86% 65%,87.2% 65%,87.2% 0,100% 0,100% 100%,0 100%)}
+.road i{position:absolute;bottom:41%;width:1.5%;height:1.7%;border-radius:35% 55% 16% 12%;background:linear-gradient(155deg,#a5c6da 20%,#163062 24% 45%,#47609a 48%);border-bottom:1px solid #040e23;box-shadow:0 1px 2px #010911}
+.road .van{height:2.2%;border-radius:2px 45% 12% 12%;background:linear-gradient(90deg,#889dc2 64%,#1d3563 68%)}
+.road i:before,.road i:after{content:"";position:absolute;bottom:0;width:22%;height:44%;border-radius:50%;background:#fff;right:0;box-shadow:2px 0 4px 1px #bbfaff,5px 0 8px #90fbff}
+.road i:after{left:0;background:#ffa795;box-shadow:-1px 0 3px 1px #ff4f24}
+.road .westbound{bottom:42.2%;scale:-1 1;opacity:.85}
+.water{position:absolute;inset:77% 0 0 32.5%;mask-image:linear-gradient(90deg,transparent,#000 17%,#000 85%,transparent);clip-path:polygon(0 0,81% 0,100% 50%,100% 100%,0 100%)}
+.water b{position:absolute;inset:0}
+.water,.water b{background-size:100% 100%}
+#sceneSwitch{position:absolute;top:12px;right:0;border-radius:50%;width:44px;height:44px;background:#03163399;border:1px solid #bee6ff65;color:white}
+#sceneSwitch:before{content:"";width:5px;height:13px;border-inline:3px solid}
+#sceneSwitch.paused:before{width:0;height:0;border:7px solid transparent;border-left:11px solid;margin-right:-8px}
 .harbor span{position:absolute;inset:0;background:radial-gradient(ellipse 32% 35% at 64% 10%,#11ddfb55,transparent),radial-gradient(ellipse 18% 40% at 78% 90%,#55e5ff55,transparent)}
 .progress-line{position:absolute;inset:auto 0 -1px;height:3px;background:linear-gradient(90deg,var(--blue),var(--accent));transform:scaleX(0);transform-origin:left}
 @supports(animation-timeline:scroll()){
@@ -142,7 +152,7 @@ textarea{background:var(--deep);min-height:160px;resize:vertical;font:14px/1.5 m
 .wire{align-self:center;position:relative;height:150px;margin-block:-20px;color:var(--signal)}
 .wire svg{position:absolute;inset:0;height:100%;width:100%}
 .particle{stroke-dasharray:13 147;animation:flow 2.4s linear infinite}
-[data-wire-paused] .particle{animation-play-state:paused}
+main:has(#sceneSwitch.paused) .particle,[data-wire-paused] .particle{animation-play-state:paused}
 @keyframes flow{to{stroke-dashoffset:-320}}
 .link{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:grid;place-items:center;background:var(--solid);border:1px solid var(--signal);color:var(--signal);border-radius:50%;width:50px;height:50px;box-shadow:0 0 0 7px var(--sky),0 0 32px var(--sky2);z-index:1}
 .explain{margin:22px var(--pad) 14px;display:flex;align-items:flex-start;gap:10px;color:var(--soft);font-size:15px;line-height:1.6}
@@ -328,6 +338,26 @@ dd code{display:block;color:var(--accent);margin-top:4px}
 .checks li{display:flex;align-items:center;gap:6px}
 .checks svg{color:var(--safe)}
 ::view-transition-group(root){animation-duration:.18s}
+/* Optical highlights stay on the panel surface. No moving blur behind text. */
+.inspection,#assistant,.control-face,dialog{
+ background:linear-gradient(127deg,#cbf1ff1c,transparent 23%),linear-gradient(155deg,#92d5ff0d,transparent 48%),var(--panel);
+ border-color:color-mix(in srgb,var(--edge),var(--blue) 22%);
+ box-shadow:inset 0 1px 0 #d4f3ff29,inset 1px 0 #9cdcff0c,0 12px 32px #02091a1f
+}
+.decision,.guide{background:linear-gradient(112deg,#b5eaff09,transparent 62%);border-radius:var(--r) var(--r) 0 0}
+.trace .control-face{
+ background:linear-gradient(145deg,#c3f4ff19,transparent 30%,transparent 78%,#8eccff0d),linear-gradient(135deg,color-mix(in srgb,var(--node) 16%,var(--deep)),var(--solid) 72%);
+ border-color:color-mix(in srgb,var(--node) 36%,var(--edge))
+}
+.trace small{border-color:color-mix(in srgb,var(--node) 21%,transparent)}
+.intro :is(button,select){box-shadow:inset 0 1px #fff3,0 5px 18px #00112f30}
+.intro #editSource,#sceneSwitch{backdrop-filter:blur(10px) saturate(135%)}
+.intro #editSource{background:#10233cc9}
+.choices{background:var(--deep);border:0;border-bottom:1px solid var(--edge)}
+.choices h3{scroll-margin-top:136px}
+.candidate{padding:8px 0}
+.candidate small{font-size:13px}
+@media(max-width:1160px) and (min-width:991px){.intro p{max-width:44ch}}
 @media(prefers-reduced-motion:reduce){
  *,*:before,*:after,::view-transition-group(root){animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
@@ -403,15 +433,16 @@ dd code{display:block;color:var(--accent);margin-top:4px}
  .tools>div{flex-wrap:wrap}
 }
 @media(max-width:580px){
- .harbor{width:740px;right:calc(50% - 216px);height:164px;mask-image:linear-gradient(#000 76%,transparent)}
+ .harbor{width:740px;right:calc(50% - 216px);height:156px;mask-image:linear-gradient(#000 84%,transparent)}
  #fjord{background:#08162b;height:380px}
  #fjord:after{background:linear-gradient(transparent 22%,#08162b 46%)}
- .intro{padding:118px 0 0;min-height:0;gap:18px}
- .intro .picker{gap:8px}
+ .intro{padding:148px 0 0;min-height:0;gap:18px}
+ .intro .picker{gap:8px;flex-wrap:wrap}
+ #quickDemo{width:100%}
 
  :root{--pad:16px;--r:14px}
  .intro p{font-size:14px}
- .picker{gap:8px;flex-wrap:nowrap}
+ .picker{gap:8px;flex-wrap:wrap}
  .picker label{gap:0;flex:1}
  .picker label>span{display:none}
  #example{min-width:0;width:100%;padding-inline:10px;font-size:14px}

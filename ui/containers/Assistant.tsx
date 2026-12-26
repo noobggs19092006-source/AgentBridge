@@ -9,12 +9,28 @@ function Beacon(){
  </svg>
 }
 export function Assistant({input}:{input:HTMLInputElement}){
+ const example=document.querySelector<HTMLSelectElement>('#example')
+ const [scenario,setScenario]=useState(example?.value)
  const [lab,setLab]=useState(location.hash==='#lab')
  useEffect(()=>{
   const route=()=>setLab(location.hash==='#lab')
   window.addEventListener('hashchange',route)
-  return ()=>window.removeEventListener('hashchange',route)
- },[])
+  const change=()=>setScenario(example?.value)
+  example?.addEventListener('change',change)
+  const sources=document.getElementById('sources')
+  sources?.addEventListener('input',change)
+  sources?.addEventListener('change',change)
+  return ()=>{
+   window.removeEventListener('hashchange',route)
+   example?.removeEventListener('change',change)
+   sources?.removeEventListener('input',change)
+   sources?.removeEventListener('change',change)
+  }
+ },[example])
+ const question=scenario==='Look-alike trap'?'Why does the closer label fail?':
+  scenario==='Two candidates'?'Why do both candidates need review?':
+  scenario==='Hotel · payment change'?'What financial risk did the permission change create?':
+  'Is this repair safe to approve?'
  function draft(question:string){
   input.value='Inspect the current '+(lab?'library trial':'HTML comparison')+'. '+question
   input.dispatchEvent(new Event('input',{bubbles:true}))
@@ -24,7 +40,7 @@ export function Assistant({input}:{input:HTMLInputElement}){
   <Beacon/>
   <h3>Ask about this {lab?'trial':'change'}</h3>
   <p>Choose a question or ask your own.</p>
-  {(lab?['Which checks failed?','Is the repair safe to test?']:['What changed between versions?','Is this repair safe to approve?']).map(q=>
+  {(lab?['Which checks failed?','Is the repair safe to test?']:['What changed between versions?',question]).map(q=>
    <button type="button" onClick={()=>draft(q)}>{q}<Icon name="turn" size={16}/></button>)}
  </div>
 }

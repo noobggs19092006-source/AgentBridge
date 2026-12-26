@@ -34,16 +34,16 @@ export function assistant(){
 
 export {sky} from './harbor'
 
-export function candidates(node:HTMLElement,row:AuditRow){
+export function candidates(node:HTMLElement,row:AuditRow,approved:boolean){
  render(<>
-  <h3>Why the closest label can fail</h3>
-  <p>Label similarity measures text. The task and permission determine what the control can do.</p>
+  <h3 tabIndex={-1}>Which button still reserves a book?</h3>
+  <p>The closest label can change the action. Compare the tasks before you decide.</p>
   {[...row.options].sort((a,b)=>b.score-a.score).map(target=>{
     const eligible=target.id===row.to&&row.status==='proposed'&&!target.faults.length
     return <div class="candidate">
      <strong>{target.label}</strong>
      <span>{target.score}% similar</span>
-     <b class={eligible?'ok':'bad'}>{eligible?'Eligible for review':target.faults.length?'Blocked':'Manual review'}</b>
+     <b class={eligible?'ok':'bad'}>{eligible?(approved?'Approved':'Eligible for review'):target.faults.length?'Blocked':'Manual review'}</b>
      <small>{target.faults.join(' · ')||'The declared task and permission match.'}</small>
     </div>
   })}

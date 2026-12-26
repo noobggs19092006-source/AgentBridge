@@ -39,7 +39,12 @@ export function studio(score){
  <ol id="timeline" aria-live="polite"></ol><small>Last 25 events in this tab. Source files stay unchanged.</small></details>
  <details><summary>What qualifies for a repair?</summary><p>Each control needs a unique ID. The task, permission, form fields and destination must match. Add data-task and data-effect to declare the task and permission. Use read, write or irreversible. A label match alone cannot prove behavior. Only the sample library can import this format directly.</p></details>`
  if(globalThis.BridgeUI){
-  el('toolbar').append(panel.querySelector('.picker'))
+  const picker=panel.querySelector('.picker')
+  const demo=make('button','primary','Try the demo →')
+  demo.id='quickDemo'
+  demo.onclick=()=>el('tryDemo').click()
+  picker.prepend(demo)
+  el('toolbar').append(picker)
   panel.append(panel.querySelector('.tour'))
   BridgeUI.decorate(panel)
  }
@@ -57,12 +62,13 @@ export function studio(score){
  const visible=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{
   for(const entry of entries)entry.target.toggleAttribute('data-wire-paused',!entry.isIntersecting)
  },{rootMargin:'120px'}):null
- function clear(){original=[];targets.clear();page=0;if(patch.length)logEvent("Source change cleared "+patch.length+" approvals");visible?.disconnect();panel.audit=null;rows=[];patch=[];el('changes').replaceChildren();el('auditMetrics').hidden=true;el('summary').textContent='Compare both versions to inspect the changes.';el('undo').disabled=el('patch').disabled=el('auditFile').disabled=true}
+ function clear(){if(globalThis.BridgeUI)el('quickDemo').hidden=true;original=[];targets.clear();page=0;if(patch.length)logEvent("Source change cleared "+patch.length+" approvals");visible?.disconnect();panel.audit=null;rows=[];patch=[];el('changes').replaceChildren();el('auditMetrics').hidden=true;el('summary').textContent='Compare both versions to inspect the changes.';el('undo').disabled=el('patch').disabled=el('auditFile').disabled=true}
  function make(tag,cls,value){const n=document.createElement(tag);n.className=cls;n.textContent=value;return n}
  function side(name,id,label,cls){
  const n=make('div',cls,'');n.append(make('small','',name),make('strong','',id?'#'+id:'No ID'),make('span','',label));return n}
  function render(){
  const audit=panel.audit=summarize(rows,patch)
+ if(globalThis.BridgeUI)el('quickDemo').hidden=patch.length>0||el('example').value==='custom'||el('example').value==='Look-alike trap'
  el('summary').textContent=rows.length?rows.length+' original control'+(rows.length===1?'':'s')+'   /   '+((audit.stable||0)+(audit.unchanged||0))+' unchanged   /   '+patch.length+' approved':'No controls in the original HTML. Try a form, button or link.'
  const metrics=el('auditMetrics');metrics.hidden=!rows.length
  metrics.replaceChildren(...[["Unchanged",(audit.stable||0)+(audit.unchanged||0),'stable'],["Review available",Math.max(0,(audit.proposed||0)-patch.length),'proposed'],["Needs attention",(audit.blocked||0)+(audit.ambiguous||0)+(audit.review||0)+(audit.suggestion||0),'blocked'],["Approved",patch.length,'accepted']].map(([name,count,kind])=>{const card=make('div','metric '+kind,'');card.append(make('span','',name),make('strong','',String(count)));return card}))
@@ -129,8 +135,8 @@ export function studio(score){
  item.append(line,trace,note,footer)
  if(r.options.length>1&&el('example').value==='Look-alike trap'&&globalThis.BridgeUI){
  const choices=make('section','choices','')
- BridgeUI.candidates(choices,r)
- item.append(choices)
+ BridgeUI.candidates(choices,r,applied)
+ item.insertBefore(choices,trace)
  }else if(r.options.length>1){
  const more=make('details','','');more.append(make('summary','', 'Compare candidates ('+r.options.length+')'))
  more.ontoggle=()=>{if(more.open&&more.childElementCount===1)for(const [index,o] of r.options.entries())more.append(make('p','','Candidate '+(index+1)+' · '+o.label+' · #'+o.id+' · '+o.score+'% · '+(o.faults.join(', ')||'Compatible metadata')))}
@@ -172,8 +178,10 @@ export function studio(score){
  el('example').add(new Option('Custom HTML','custom'))
  el('tryDemo').onclick=()=>{
   el('example').value='Look-alike trap'
-  el('example').onchange()
-  el('example').focus()
+  if(globalThis.BridgeUI)el('example').dispatchEvent(new Event('change',{bubbles:true}))
+  else el('example').onchange()
+  const focus=el('changes').querySelector?.('.choices h3')||el('example')
+  focus.focus({preventScroll:true})
   el('changes').scrollIntoView({block:'start'})
  }
  el('example').onchange=()=>{generation++;for(const side of ['old','new'])el(side+'File').value=''

@@ -6,22 +6,44 @@ export function sky(host:HTMLElement){
  layer.className='harbor'
  host.append(layer)
  if(!Element.prototype.animate)return
- const trips=Array.from({length:4},(_,i)=>{
-  const beacon=document.createElement('i')
-  layer.append(beacon)
-  const from=i%2?'101vw':'35vw'
-  const to=i%2?'35vw':'101vw'
-  return animate(beacon,{transform:['translateX('+from+')','translateX('+to+')']},
-    {duration:11+i,delay:-i*3,repeat:Infinity,ease:'linear'})
+ const water=document.createElement('div')
+ water.className='water'
+ const ripples=document.createElement('b')
+ water.append(ripples)
+ layer.append(water)
+ const road=document.createElement('div')
+ road.className='road'
+ layer.append(road)
+ // Integrate a periodic speed profile. Cars in one lane follow at fixed time gaps.
+ const trips=Array.from({length:9},(_,i)=>{
+  const west=i>=5
+  const car=document.createElement('i')
+  car.className=(west?'westbound ':'')+(i%3===0?'van':'sedan')
+  road.append(car)
+  const period=west?15:13
+  const path=Array.from({length:49},(_,step)=>{
+   const t=step/48
+   const distance=t-.024*Math.sin(2*Math.PI*t)
+   // The car spans 1.5% of the road. Move fully past both edges before repeat.
+   return 'translateX('+((west?1-distance:distance)*6900-110)+'%)'
+  })
+  return animate(car,{transform:path},{duration:period,delay:-[0,2,5.4,7,10.8,1,4.5,9,11][i],repeat:Infinity,ease:'linear'})
  })
+ trips.push(animate(ripples,{opacity:[.08,.93]},{duration:2.8,ease:'easeInOut',repeat:Infinity,repeatType:'reverse'}))
  const mist=document.createElement('span')
  layer.append(mist)
  trips.push(animate(mist,{opacity:[.22,.8],transform:['translateX(-15%)','translateX(16%)']},
   {duration:7,ease:'easeInOut',repeat:Infinity,repeatType:'reverse'}))
- let visible=true
+ let visible=true,paused=false
+ const toggle=document.getElementById('sceneSwitch') as HTMLButtonElement
+ toggle.onclick=()=>{paused=!paused;sync()}
  const sync=()=>{
+  toggle.hidden=reduce.matches
+  toggle.title=paused?'Play scene':'Pause scene'
+  toggle.setAttribute('aria-label',toggle.title)
+  toggle.classList.toggle('paused',paused)
   for(const effect of trips){
-   if(!visible||document.hidden||reduce.matches)effect.pause()
+   if(paused||!visible||document.hidden||reduce.matches)effect.pause()
    else effect.play()
   }
  }
