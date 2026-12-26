@@ -30,6 +30,15 @@ try{
   const canvas=document.createElement('canvas')
   canvas.width=3200;canvas.height=680
   const c=canvas.getContext('2d',{willReadFrequently:true})
+  // Store independent transparent planes and compose a copy for the mirror pass.
+  const planes=[]
+  function capture(name){
+   const layer=document.createElement('canvas')
+   layer.width=canvas.width;layer.height=canvas.height
+   layer.getContext('2d').drawImage(canvas,0,0)
+   planes.push([name,layer])
+   c.clearRect(0,0,3200,680)
+  }
   const sky=c.createImageData(3200,680)
   for(let i=0;i<3200*680;i++){
    const x=(i%3200)/2,y=floor(i/3200)/2
@@ -39,12 +48,7 @@ try{
    const vapor=max(0,n-.41)*1.8
    const lum=halo*(.7+vapor)+alt*.34+exp(-d/26)*.8
    let r=3+lum*49+alt*8,g=9+lum*106+alt*15,b=24+lum*155+alt*23
-   if(d<25){
-    const rock=cloud(x/8,y/8)*.55+noise(x/2,y/2)*.2
-    const m=275-112*max(0,rock-.32)-22*(d/25)**5
-    r=m-23;g=m-4;b=m+9
-   }
-   const trans=exp(-vapor*(d<25?.85:1.9))
+   const trans=exp(-vapor*1.9)
    const light=12+alt*21+halo*94
    sky.data.set([mix(light*.45,r,trans)+dust,mix(light*.85,g,trans)+dust,mix(light*1.32+10,b,trans)+dust,255],i*4)
   }
@@ -66,10 +70,45 @@ try{
    rect(x,y,size,size,'#d8faff88')
    if(size>1)glow(x,y,4,4,'#66c7ff59')
   }
-  for(let l=0;l<3;l++)for(let x=0;x<1600;x+=.5){
-   const y=192+24*l-58*cloud(x/118,16*l+3)-20*sin(x/87+l)
-   rect(x,y,.5,269-y,['#20436a','#102f50','#081c36'][l])
+  capture('skyline')
+  // Separate circular texture. Maria form irregular basins with brighter highlands.
+  const lunar=document.createElement('canvas')
+  lunar.width=lunar.height=256
+  const lc=lunar.getContext('2d'),rock=lc.createImageData(256,256)
+  const basins=[[-.31,-.48,.26],[-.65,-.22,.29],[-.43,.08,.18],
+   [-.55,.31,.12],[.28,-.35,.16],[.45,-.11,.19],[.73,-.22,.098],[.65,.14,.12],[.39,.24,.095]]
+  for(let j=0;j<256*256;j++){
+   const u=(j%256-127.5)/128,v=(floor(j/256)-127.5)/128,r=hypot(u,v)
+   if(r>1)continue
+   const grain=cloud(u*9,v*9)
+   let dark=0
+   for(const [x,y,radius] of basins)dark=max(dark,min(1,(radius-hypot(u-x,v-y)+.17*(grain-.5))*25))
+   const light=241+grain*20-dark*45-19*r**7
+   rock.data.set([light-8,light,light+6,255],4*j)
   }
+  lc.putImageData(rock,0,0)
+  // Ridge profiles with successively less aerial haze, and lit rock faces.
+  for(let l=0;l<3;l++){
+   const heights=[]
+   for(let k=0;k<3200;k++){
+    const x=k/2
+    const ridge=abs(2*noise(x/113+3,9+l*14)-1)
+    const peaks=46*cos(x/71+l*3)+18*sin(x/29)
+    heights.push(160+l*36+peaks*.53-23*ridge+(cloud(x/22,l*4)-.5)*28)
+   }
+   for(let k=0;k<3200;k++){
+    const h=heights[k],x=k/2
+    rect(x,h,.5,268-h,['#254264','#152f50','#091e37'][l])
+    const slope=(heights[min(3199,k+10)]-h)*(x<1245?1:-1)
+    const face=max(0,min(1,.13+slope*.09))
+    const length=5+cloud(x/11,l*27)*36
+    const g=c.createLinearGradient(x,h,x,h+length)
+    g.addColorStop(0,'rgba(153,202,232,'+face*(.61-.18*l)+')')
+    g.addColorStop(1,'rgba(90,151,200,0)')
+    rect(x,h,.5,length,g)
+   }
+  }
+  capture('ridges')
   for(let x=460;x<1600;){
    const h=(10+rand()**2*86)*(.4+.6*abs(cos(x/117))),w=5+rand()*17
    rect(x,262-h,w,h,'#07182e')
@@ -103,21 +142,28 @@ try{
    glow(x,y,9,5,warm?'#fe81286b':'#31bfff77')
    rect(x,y,2,1.5,warm?'#ffdc95':'#caffff')
   }
+  capture('quay')
   // Suspension cables, secondary cables, hangers and marker lights.
-  for(const [x0,x1,y0,y1,bow] of [[460,1000,202,28,71],[1000,1390,28,70,120],[1390,1640,70,175,44]]){
+  for(const [x0,x1,y0,y1,bow] of [[545,984,193,34,36],[1016,1379,34,62,100],[1401,1640,62,190,24]]){
    const cable=x=>{const t=(x-x0)/(x1-x0);return mix(y0,y1,t)+4*bow*t*(1-t)}
    for(let x=x0;x<x1;x+=10){
     const y=cable(x),u=min(x1,x+10),v=cable(u)
-    line(x,y,x,199,'#071933cc',1.1)
-    line(x,y+6,u,v+6,'#57b5e1aa',.75)
+    line(x,y,x,194,'#071933dc',1.25)
+    line(x,y+5,u,v+5,'#45729e',1)
+    line(x+1,y+5,x+1,194,'#76abcc77',.5)
     line(x,y,u,v,'#020d21',3)
     line(x,y-1,u,v-1,'#79d7ff',1)
-    glow(x,y,5,6,'#45baffab');rect(x-1,y-1,2,2,'#cffaff')
+    glow(x,y,5,5,'#45baff88');rect(x-.8,y-.8,1.6,1.6,'#cffaff')
    }
   }
-  for(const [x,y,w] of [[1000,28,16],[1390,70,11]]){
+  capture('suspension')
+  for(const [x,y,w] of [[1000,28,16],[1390,56,11]]){
+   for(let a=y+12;a<160;a+=21){
+    line(x-w,a,x+w,a+20,'#37658b',1.7)
+    line(x+w,a,x-w,a+20,'#37658b',1.7)
+   }
    rect(x-w-10,245,w*2+20,18,'#061025')
-   for(const top of [y+9,y+39,177,220]){
+   for(const top of [y+5,y+49,178,220]){
     rect(x-w,top,w*2,7,'#08122a')
     line(x-w,top,x+w,top,'#83cfff')
     line(x-w,top,x+w,top+6,'#315979')
@@ -133,6 +179,7 @@ try{
    }
    glow(x,236,32,17,'#00193477')
   }
+  capture('pylons')
   // The wet deck mirrors the lamps across the lane. Roughness spreads each highlight.
   rect(420,194,1180,23,'#040f21')
   rect(420,195,1180,9,'#192d46')
@@ -156,49 +203,43 @@ try{
   }
   rect(420,205,1180,1.4,'#79d9ff')
   rect(420,216,1180,1,'#2063a4')
+  capture('deck-layer')
   const shade=c.createLinearGradient(0,0,1000,0)
   shade.addColorStop(0,'#071225');shade.addColorStop(.39,'#071225f2');shade.addColorStop(.75,'#07122555');shade.addColorStop(1,'#07122500')
   rect(0,0,1600,340,shade)
-  const scene=c.getImageData(0,0,3200,524).data
-  const backdrop=canvas.toDataURL('image/webp',.94)
-  // Each frame samples the same mirror plane with a different wave normal.
-  const W=768,H=48,N=20
-  canvas.width=W;canvas.height=H*N
-  const frame=c.createImageData(W,H)
-  for(let f=0;f<N;f++){
-   const phase=f*PI*2/N
-   for(let y=0;y<H;y++)for(let x=0;x<W;x++){
-    const u=x*1080/W+520,z=y/H
-    const X=(u-800)/(1+3*z),Z=1000/(1+3*z)
-    const angle=Z*.21+X*.025+phase
-    const dx=cos(angle)*.0028+.006*sin(X*.41+Z*.63+phase)
-    const dz=sin(angle)*.009+.009*cos(Z*.54+phase*2+X*.085)+.004*sin(X*.59+Z*.43-phase)
-    const normal=1+dx*dx+dz*dz
-    const dot=((u-800)*dx-18*(1+3*z)+1000*dz)/normal
-    const distance=(1000-Z)/(1000-2*dot*dz)
-    const sx=800+X+distance*(u-800-2*dot*dx)
-    const sy=244+distance*(18*(1+3*z)+2*dot)
-    const id=4*(min(3199,max(0,floor(sx*2)))+3200*min(523,max(0,floor(sy*2))))
-    const fresnel=.02+.98*(1-min(1,abs(dot)/1000))**5
-    const sparkle=exp(-(((sx-1245)/24)**2))*max(0,-dz*45)
-    const spread=abs(cos((sx-564)*PI/44))
-    const shine=(.15+.85*max(0,sin(angle)*.62+.38))*spread**17*min(1,z*9)
-      +exp(-(((sy-183)/12)**2))*spread**10
-    const marker=exp(-(((sx-1000)/25)**2))+exp(-(((sx-1390)/16)**2))
-    const shadow=1-.6*exp(-(((sx-1000)/25)**2))-.5*exp(-(((sx-1390)/18)**2))
-    const surface=fresnel*(.92-z*.38)*shadow
-    // Approximate shallow subsurface light with wavelength-dependent attenuation.
-    const diffuse=(1-fresnel)*(.6+dz*20)*shadow
-    const k=4*(y*W+x)
-    for(let ch=0;ch<3;ch++){
-     frame.data[k+ch]=scene[id+ch]*surface+diffuse*[4,52,83][ch]+shine*[187,104,36][ch]+marker*[6,73,142][ch]*max(0,dz*47)+sparkle*[102,183,215][ch]
-    }
-    frame.data[k+3]=255
-   }
-   c.putImageData(frame,0,f*H)
+  capture('bank-shade')
+  // Composite fixed geometry once, without a stack of full-screen GPU textures.
+  for(const [name,plane] of planes){
+   if(name==='bank-shade')continue
+   c.drawImage(plane,0,0,1600,340)
   }
-  const waves=canvas.toDataURL('image/webp',.72)
-  return '.harbor{background-image:url('+backdrop+')}\n.water b{background-image:url('+waves+');height:'+N*100+'%;animation:surface 2s steps('+N+') infinite}\n'
+  const scene=c.getImageData(0,0,3200,524).data
+  const css='.skyline{background-image:url('+canvas.toDataURL('image/webp',.93)+')}'
+  // The bridge deck sits 62 units above the waterline, so its mirror lies 62 below.
+  // Small variations in slope displace the reflection without breaking vertical edges.
+  const W=1536,H=112
+  canvas.width=W;canvas.height=H
+  const frame=c.createImageData(W,H)
+  function surface(phase){
+   for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    const u=520+1080*x/W,v=y*78/H,z=y/H
+    const wave=sin(v*1.21+u*.032+phase)+.54*cos(v*2.62-u*.058-phase*.84)
+    const fine=noise(u/13,v*1.8+phase)-.5
+    const sx=u+(.25+z*.9)*(wave+fine)
+    const sy=262-v+(wave*.6+fine*3.8)*(.28+z)
+    const id=4*(min(3199,floor(sx*2))+3200*min(523,max(0,floor(sy*2))))
+    const spec=exp(-(((u-1245)/(7+z*30))**2))*max(0,.4+wave*.22+fine)*(.4+z*.6)
+    const shine=abs(cos((sx-564)*PI/44))**32*(.22+fine*.27)*min(1,z*2)
+    for(let ch=0;ch<3;ch++){
+     frame.data[4*(y*W+x)+ch]=scene[id+ch]*(.84-z*.22+fine*.09)+[2,7,14][ch]
+       +spec*[84,123,155][ch]+shine*[180,92,29][ch]
+    }
+    frame.data[4*(y*W+x)+3]=255
+   }
+   c.putImageData(frame,0,0)
+   return canvas.toDataURL('image/webp',.78)
+  }
+  return css+'\n.lunar{background-image:url('+lunar.toDataURL('image/webp',.91)+')}\n.water{background-image:url('+surface(0)+')}\n.water b{background-image:url('+surface(2.2)+')}\n.water s{background-image:url('+surface(4.4)+')}\n'
  })
  await writeFile('site/waves.css',css)
 }finally{await browser.close()}

@@ -117,6 +117,8 @@ async function run(){
    await page.setViewportSize({width,height:850})
    await page.selectOption('#example','Renamed control')
    await layout('responsive')
+   const moon=await page.locator('.lunar').boundingBox()
+   assert(moon && moon.width>0 && Math.abs(moon.width-moon.height)<1,'Round moon at '+width)
    const drift=await page.evaluate(()=>{
     const center=s=>{const r=document.querySelector(s).getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]}
     const a=center('.left strong'),b=center('.right strong')

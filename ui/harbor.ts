@@ -5,12 +5,21 @@ export function sky(host:HTMLElement){
  const layer=document.createElement('div')
  layer.className='harbor'
  host.append(layer)
- if(!Element.prototype.animate)return
+ function part(name:string){
+  const el=document.createElement('div')
+  el.className=name
+  layer.append(el)
+  return el
+ }
+ part('skyline')
+ part('lunar')
+ part('markers')
  const water=document.createElement('div')
  water.className='water'
  const ripples=document.createElement('b')
- water.append(ripples)
+ water.append(ripples,document.createElement('s'))
  layer.append(water)
+ if(!Element.prototype.animate){layer.classList.add("still");return}
  const road=document.createElement('div')
  road.className='road'
  layer.append(road)
@@ -18,19 +27,30 @@ export function sky(host:HTMLElement){
  const trips=Array.from({length:9},(_,i)=>{
   const west=i>=5
   const car=document.createElement('i')
-  car.className=(west?'westbound ':'')+(i%3===0?'van':'sedan')
-  car.append(document.createElement('em'))
+  car.className=(west?'westbound ':'')+['wagon','sedan','coupe','van'][i%4]
+  for(const part of ['bodywork','windows','wheels','beam','tail','mirror']){
+   const el=document.createElement('div')
+   el.className=part
+   car.append(el)
+  }
   road.append(car)
   const period=west?15:13
+  const offset=[0,2,5.4,7,10.8,1,4.5,9,11][i]
+  car.style.setProperty('--period',period+'s')
+  car.style.setProperty('--offset',-offset+'s')
   const path=Array.from({length:49},(_,step)=>{
    const t=step/48
    const distance=t-.024*Math.sin(2*Math.PI*t)
-   // The car spans 1.5% of the road. Move fully past both edges before repeat.
-   return 'translateX('+((west?1-distance:distance)*6900-110)+'%)'
+   // The car spans 1.85% of the road. Move fully past both edges before repeat.
+   return 'translateX('+((west?1-distance:distance)*5650-120)+'%) scaleX('+(west?-1:1)+')'
   })
-  return animate(car,{transform:path},{duration:period,delay:-[0,2,5.4,7,10.8,1,4.5,9,11][i],repeat:Infinity,ease:'linear'})
+  // Cool glint on the roof as it passes under the moon.
+  const glint=document.createElement('div')
+  glint.className='glint'
+  car.append(glint)
+  return animate(car,{transform:path},{duration:period,delay:-offset,repeat:Infinity,ease:'linear'})
  })
- trips.push(animate(ripples,{opacity:[.88,1]},{duration:2.8,ease:'easeInOut',repeat:Infinity,repeatType:'reverse'}))
+ trips.push(animate(ripples,{opacity:[.02,.91]},{duration:2.1,ease:'easeInOut',repeat:Infinity,repeatType:'reverse'}))
  const mist=document.createElement('span')
  layer.append(mist)
  trips.push(animate(mist,{opacity:[.22,.8],transform:['translateX(-15%)','translateX(16%)']},
