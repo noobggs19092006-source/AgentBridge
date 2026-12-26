@@ -19,6 +19,7 @@ export function sky(host:HTMLElement){
   const west=i>=5
   const car=document.createElement('i')
   car.className=(west?'westbound ':'')+(i%3===0?'van':'sedan')
+  car.append(document.createElement('em'))
   road.append(car)
   const period=west?15:13
   const path=Array.from({length:49},(_,step)=>{
@@ -29,7 +30,7 @@ export function sky(host:HTMLElement){
   })
   return animate(car,{transform:path},{duration:period,delay:-[0,2,5.4,7,10.8,1,4.5,9,11][i],repeat:Infinity,ease:'linear'})
  })
- trips.push(animate(ripples,{opacity:[.08,.93]},{duration:2.8,ease:'easeInOut',repeat:Infinity,repeatType:'reverse'}))
+ trips.push(animate(ripples,{opacity:[.88,1]},{duration:2.8,ease:'easeInOut',repeat:Infinity,repeatType:'reverse'}))
  const mist=document.createElement('span')
  layer.append(mist)
  trips.push(animate(mist,{opacity:[.22,.8],transform:['translateX(-15%)','translateX(16%)']},
@@ -38,6 +39,7 @@ export function sky(host:HTMLElement){
  const toggle=document.getElementById('sceneSwitch') as HTMLButtonElement
  toggle.onclick=()=>{paused=!paused;sync()}
  const sync=()=>{
+  layer.classList.toggle('still',paused||!visible||document.hidden||reduce.matches)
   toggle.hidden=reduce.matches
   toggle.title=paused?'Play scene':'Pause scene'
   toggle.setAttribute('aria-label',toggle.title)

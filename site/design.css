@@ -65,20 +65,26 @@ header.scrolled{box-shadow:0 6px 22px #0002}
 main{padding:0 0 64px;position:relative}
 #fjord{position:absolute;top:0;left:calc((100% - 100vw)/2);width:100vw; background:#07142e;height:clamp(250px,20.25vw,354px);overflow:hidden;pointer-events:none;z-index:-1;mask-image:linear-gradient(#000 88%,transparent)}
 html{overflow-x:clip}
-.harbor{position:absolute;inset:0;background:url(harbor.svg) center / 100% 100% no-repeat}
+.harbor{position:absolute;inset:0;background:center / 100% 100% no-repeat}
 .harbor .road{position:absolute;inset:0 4% 0 33%;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 13%,#000 96%,transparent);clip-path:polygon(0 0,44.5% 0,44.5% 65%,45.6% 65%,45.6% 0,47.5% 0,47.5% 65%,48.8% 65%,48.8% 0,83.8% 0,83.8% 65%,85% 65%,85% 0,86% 0,86% 65%,87.2% 65%,87.2% 0,100% 0,100% 100%,0 100%)}
-.road i{position:absolute;bottom:41%;width:1.5%;height:1.7%;border-radius:35% 55% 16% 12%;background:linear-gradient(155deg,#a5c6da 20%,#163062 24% 45%,#47609a 48%);border-bottom:1px solid #040e23;box-shadow:0 1px 2px #010911}
+.road i{position:absolute;bottom:41%;width:1.5%;height:1.7%;border-radius:35% 55% 16% 12%;background:linear-gradient(155deg,#a5c6da 20%,#163062 24% 45%,#47609a 48%);border-bottom:1px solid #040e23;box-shadow:0 2px 3px #010911,4px 2px 2px #9beaff7a,-4px 2px 2px #ff4c3570}
 .road .van{height:2.2%;border-radius:2px 45% 12% 12%;background:linear-gradient(90deg,#889dc2 64%,#1d3563 68%)}
 .road i:before,.road i:after{content:"";position:absolute;bottom:0;width:22%;height:44%;border-radius:50%;background:#fff;right:0;box-shadow:2px 0 4px 1px #bbfaff,5px 0 8px #90fbff}
 .road i:after{left:0;background:#ffa795;box-shadow:-1px 0 3px 1px #ff4f24}
 .road .westbound{bottom:42.2%;scale:-1 1;opacity:.85}
-.water{position:absolute;inset:77% 0 0 32.5%;mask-image:linear-gradient(90deg,transparent,#000 17%,#000 85%,transparent);clip-path:polygon(0 0,81% 0,100% 50%,100% 100%,0 100%)}
-.water b{position:absolute;inset:0}
-.water,.water b{background-size:100% 100%}
+.water{position:absolute;inset:77% 0 0 32.5%;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 17%)}
+.water b{display:block;width:100%;background-size:100% 100%}
+@keyframes surface{to{transform:translateY(-100%)}}
+.harbor.still .water b{animation-play-state:paused}
+.road em{position:absolute;top:100%;left:-55%;width:240%;height:55%;background:linear-gradient(90deg,transparent,#ff6f4188,transparent 45%,#fffda9ad,transparent);border-radius:50%}
+.road i{--depth:2180%}
+.road .van{--depth:1680%}
+.road em:before{content:"";position:absolute;top:var(--depth);left:10%;width:100%;height:920%;background:linear-gradient(90deg,transparent,#ff714f52,transparent 38%,#93e9ff7a,transparent);mask-image:repeating-linear-gradient(0deg,transparent 0 2px,#000 3px,transparent 5px)}
+.road em:after{content:"";position:absolute;left:47%;top:20%;width:115%;height:140%;background:radial-gradient(ellipse,#ffeeaa80,transparent 73%)}
 #sceneSwitch{position:absolute;top:12px;right:0;border-radius:50%;width:44px;height:44px;background:#03163399;border:1px solid #bee6ff65;color:white}
 #sceneSwitch:before{content:"";width:5px;height:13px;border-inline:3px solid}
 #sceneSwitch.paused:before{width:0;height:0;border:7px solid transparent;border-left:11px solid;margin-right:-8px}
-.harbor span{position:absolute;inset:0;background:radial-gradient(ellipse 32% 35% at 64% 10%,#11ddfb55,transparent),radial-gradient(ellipse 18% 40% at 78% 90%,#55e5ff55,transparent)}
+.harbor span{position:absolute;inset:0;background:radial-gradient(ellipse 32% 35% at 64% 10%,#4597ee28,transparent),radial-gradient(ellipse 18% 40% at 78% 90%,#53a6ff30,transparent)}
 .progress-line{position:absolute;inset:auto 0 -1px;height:3px;background:linear-gradient(90deg,var(--blue),var(--accent));transform:scaleX(0);transform-origin:left}
 @supports(animation-timeline:scroll()){
  .progress-line{animation:advance linear both;animation-timeline:scroll(root)}

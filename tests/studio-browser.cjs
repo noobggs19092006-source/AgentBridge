@@ -52,6 +52,17 @@ async function run(){
   await page.goto(url)
   await page.waitForSelector('.welcome button')
   await page.evaluate(()=>document.fonts.ready)
+  const water=page.locator('.water b')
+  assert.equal(await water.evaluate(n=>getComputedStyle(n).animationName),'none')
+  await page.emulateMedia({reducedMotion:'no-preference'})
+  await page.waitForSelector('#sceneSwitch:visible')
+  await page.waitForFunction(()=>document.querySelector('.water b').getAnimations().some(a=>a.currentTime>150))
+  await page.click('#sceneSwitch')
+  await page.waitForFunction(()=>document.querySelector('.water b').getAnimations().every(a=>a.playState==='paused'))
+  await page.click('#sceneSwitch')
+  await page.waitForFunction(()=>document.querySelector('.water b').getAnimations().some(a=>a.playState==='running'))
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await page.waitForSelector('#sceneSwitch',{state:'hidden'})
   for(const width of [1440,390]){
    await page.setViewportSize({width,height:width===390?844:940})
    for(const theme of ['dark','light']){
