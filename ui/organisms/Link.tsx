@@ -10,15 +10,21 @@ export function Link({row,approved,serial}:{row:AuditRow,approved:boolean,serial
    <svg viewBox="0 0 320 160" preserveAspectRatio="none" fill="none">
     <defs><linearGradient id={name} gradientUnits="userSpaceOnUse" x2="320"><stop stop-color="var(--blue)"/><stop offset=".48" stop-color="var(--accent)"/><stop offset="1" stop-color="var(--signal)"/></linearGradient></defs>
     <g stroke={'url(#'+name+')'}>
+     <path d="M0 79L54 22Q160 107 266 22L320 79" stroke-width="2" opacity=".85"/>
+     <path d="M0 85H320M54 17V95M266 17V95" stroke-width="3" opacity=".55"/>
+     <path d="M0 80H320" stroke-width="1.5"/>
+     {Array.from({length:13},(_,i)=>{
+      const x=18+(284/12)*i
+      const y=x<54||x>266?79-Math.min(x,320-x)*57/54:64.5-42.5*((x-160)/106)**2
+      return <path d={`M${x} ${y}V80`} opacity=".44" stroke-width="1.4"/>
+     })}
      <path class="particle" d="M0 80H320" stroke-width="4" stroke-linecap="round"/>
-     <path d="M0 80H320" stroke-width="1.5" opacity=".8"/>
-     <path d="M0 54C70 54 70 80 160 80S250 54 320 54M0 106C70 106 70 80 160 80S250 106 320 106" opacity=".36" stroke-width="1.5"/>
      <circle cx="6" cy="80" r="5" fill="var(--blue)"/>
      <circle cx="314" cy="80" r="5" fill="var(--signal)"/>
     </g>
    </svg>
   </div>
-  <span class="link" aria-hidden="true"><Icon name={approved?'check':row.status==='blocked'?'cross':'arrow'} size={26}/></span>
+  <span class="link" aria-hidden="true"><Icon name={approved?'check':row.status==='blocked'?'cross':row.status==='ambiguous'?'scan':'arrow'} size={26}/></span>
   <Control updated label={row.limited?'Narrow the comparison':target?.label??'No replacement'} id={target?.id} library={library}/>
  </>
 }

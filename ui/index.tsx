@@ -37,12 +37,12 @@ export {sky} from './harbor'
 export function candidates(node:HTMLElement,row:AuditRow,approved:boolean){
  render(<>
   <h3 tabIndex={-1}>Which button still reserves a book?</h3>
-  <p>The closest label can change the action. Compare the tasks before you decide.</p>
+  <p>A similar name can hide a different action. Check the task and permission.</p>
   {[...row.options].sort((a,b)=>b.score-a.score).map(target=>{
     const eligible=target.id===row.to&&row.status==='proposed'&&!target.faults.length
     return <div class="candidate">
      <strong>{target.label}</strong>
-     <span>{target.score}% similar</span>
+     <span class="match-score"><i aria-hidden="true" style={{width:target.score+'%'}}/>{target.score}% similar</span>
      <b class={eligible?'ok':'bad'}>{eligible?(approved?'Approved':'Eligible for review'):target.faults.length?'Blocked':'Manual review'}</b>
      <small>{target.faults.join(' · ')||'The declared task and permission match.'}</small>
     </div>

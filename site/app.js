@@ -41,8 +41,8 @@ if(document.querySelector){
   $('studio').hidden=labOpen
   $('toolbar').hidden=labOpen
   $('mode').textContent=labOpen?'Repair tests':'Inspector'
-  $('headline').textContent=labOpen?'Test a repair':'Inspect a change'
-  $('subtitle').textContent=labOpen?'Compare the current action with a trial. The trial leaves the current action intact.':'Check what a button does before you let an agent use it.'
+  $('headline').textContent=labOpen?'Test a repair':'Is the button still safe?'
+  $('subtitle').textContent=labOpen?'Compare the current action with a trial. The trial leaves the current action intact.':'Compare two versions before your agent acts.'
   for(const a of document.querySelectorAll('header nav a'))a.setAttribute('aria-current',a.hash===(labOpen?'#lab':'#studio')?'page':'false')
   if(document.documentElement)document.title='AgentBridge · '+$('headline').textContent
   if(location.hash==='#assistant')$('assistant')?.scrollIntoView()
