@@ -6,7 +6,7 @@ const fs=require('node:fs')
 const path=require('node:path')
 const http=require('node:http')
 const base=path.resolve('site')
-const types={mjs:'text/javascript',html:'text/html',js:'text/javascript',css:'text/css',wasm:'application/wasm',json:'application/json'}
+const types={svg:'image/svg+xml',mjs:'text/javascript',html:'text/html',js:'text/javascript',css:'text/css',wasm:'application/wasm',json:'application/json'}
 const server=http.createServer((req,res)=>{
  const name=new URL(req.url,'http://localhost').pathname.slice(1)||'index.html'
  const file=path.resolve(base,name)

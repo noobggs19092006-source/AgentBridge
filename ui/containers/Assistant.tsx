@@ -1,22 +1,11 @@
 import {useState,useEffect} from 'preact/hooks'
 import {Icon} from '../atoms/Icon'
-function Orb(){
- return <svg class="orb" viewBox="0 0 120 120" fill="none" aria-hidden="true">
-  <defs>
-   <linearGradient id="arc" x2=".36" y2="1"><stop stop-color="#a3f8ff"/><stop offset=".38" stop-color="#31edff"/><stop offset=".72" stop-color="#1888ff"/><stop offset="1" stop-color="#6860ff"/></linearGradient>
-   <radialGradient id="aura"><stop stop-color="#205afc" stop-opacity=".3"/><stop offset="1" stop-color="#0fbffc" stop-opacity="0"/></radialGradient>
-  </defs>
-  <circle cx="60" cy="60" r="60" fill="url(#aura)"/>
-  <g stroke="url(#arc)" stroke-width=".88">
-   {Array.from({length:48},(_,i)=>{
-    const pts=Array.from({length:97},(_,j)=>{
-     const a=j*Math.PI/48
-     const r=34+7*Math.sin(3*a+i*.105)+5*Math.cos(2*a-i*.082)+3*Math.cos(i*.23)
-     return (60+r*Math.cos(a)).toFixed(1)+','+(60+r*Math.sin(a)).toFixed(1)
-    })
-    return <path d={'M'+pts.join('L')+'Z'} opacity=".63"/>
-   })}
-  </g>
+function Beacon(){
+ return <svg class="beacon" viewBox="0 0 96 80" aria-hidden="true" fill="none">
+  <defs><linearGradient id="crystal" x2="1" y2=".8"><stop stop-color="#b6ffff"/><stop offset=".53" stop-color="#4beaff"/><stop offset="1" stop-color="#5872fc"/></linearGradient></defs>
+  <path d="M43 4Q48 36 78 40Q48 44 43 76Q38 44 8 40Q38 36 43 4" fill="url(#crystal)"/>
+  <path d="M43 4V76L35 40ZM8 40H78L43 49Z" fill="#203cc3" opacity=".38"/>
+  <path d="M74 3Q76 16 89 18Q76 20 74 33Q72 20 59 18Q72 16 74 3" fill="var(--blue)"/>
  </svg>
 }
 export function Assistant({input}:{input:HTMLInputElement}){
@@ -32,9 +21,9 @@ export function Assistant({input}:{input:HTMLInputElement}){
   input.focus()
  }
  return <div class="welcome">
-  <Orb/>
+  <Beacon/>
   <h3>Ask about this {lab?'trial':'change'}</h3>
-  <p>Choose a question or write your own.</p>
+  <p>Choose a question or ask your own.</p>
   {(lab?['Which checks failed?','Is the repair safe to test?']:['What changed between versions?','Is this repair safe to approve?']).map(q=>
    <button type="button" onClick={()=>draft(q)}>{q}<Icon name="turn" size={16}/></button>)}
  </div>

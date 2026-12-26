@@ -32,21 +32,7 @@ export function assistant(){
  render(<Assistant input={input}/>,first)
 }
 
-// A static, locally drawn field. The comparison remains the only moving graphic.
-export function sky(node:HTMLElement){
- render(<svg class="fjord" viewBox="0 0 1440 350" preserveAspectRatio="none" fill="none">
-  <defs><linearGradient id="tint">
-   <stop stop-color="#164a99" stop-opacity="0"/><stop offset=".38" stop-color="#2973ef" stop-opacity=".23"/>
-   <stop offset=".62" stop-color="#32f3ff" stop-opacity=".52"/><stop offset=".8" stop-color="#367cfd" stop-opacity=".38"/>
-   <stop offset="1" stop-color="#38d8ff" stop-opacity=".15"/>
-  </linearGradient></defs>
-  <g stroke="url(#tint)">
-  {Array.from({length:55},(_,i)=>{
-   const t=i/54
-   return <path stroke-width={t*1.3+.35} stroke-dasharray="1 5" d={'M30 '+(110+180*t)+' C400 '+(380-120*t)+' 575 '+(-145+310*t)+' 850 '+(84+120*t)+' S1160 '+(260-320*t)+' 1480 '+(-100+225*t)}/>
-  })}
-  </g></svg>,node)
-}
+export {sky} from './harbor'
 
 export function candidates(node:HTMLElement,row:AuditRow){
  render(<>

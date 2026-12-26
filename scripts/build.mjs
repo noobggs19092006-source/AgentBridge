@@ -5,7 +5,7 @@ const font='node_modules/@fontsource-variable/inter/'
 const data=await readFile(font+'files/inter-latin-wght-normal.woff2')
 await writeFile('site/inter-license.txt',(await readFile(font+'LICENSE','utf8')).replace(/ +$/gm,''))
 await writeFile('site/type.css',`@font-face{font-family:Inter;src:url(data:font/woff2;base64,${data.toString('base64')}) format("woff2");font-weight:100 900;font-display:swap}\n`)
-const license=await readFile('node_modules/preact/LICENSE','utf8')
+const license=(await readFile('node_modules/motion/LICENSE.md','utf8'))+'\n'+await readFile('node_modules/preact/LICENSE','utf8')
 const config={banner:{js:'/*! '+license.trim()+' */'},entryPoints:['ui/index.tsx'],bundle:true,format:'iife',globalName:'BridgeUI',
   outfile:'site/ui.js',target:'es2021',minify:true,legalComments:'inline'}
 if(process.argv.includes('--dev')){
